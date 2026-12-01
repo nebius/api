@@ -131,13 +131,14 @@ message EndpointSpec {
   //
   // Authentication can only be enabled if the endpoint exposes one and only one HTTP port.
   //
-  // Mutually exclusive with `auth_token_mysterybox_secret`.
-  // If not provided, authentication will be disabled.
+  // Mutually exclusive with a secret reference.
+  // To disable authentication, omit the token and the secret reference.
   string auth_token = 30 [(sensitive) = true];
 
-  // Secret storing the authentication token.
+  // SecretStash secret with the authentication token.
   // Mutually exclusive with `auth_token`.
   // Must reference a secret payload containing `AUTH_TOKEN`.
+  // Read methods return the reference in this field.
   MysteryBoxSecretRef auth_token_mysterybox_secret = 31;
 
   // Small config files injected into the container before the user process
@@ -174,6 +175,12 @@ message EndpointSpec {
       }
     }
   ];
+
+  // Preferred field for the SecretStash secret that contains `AUTH_TOKEN`.
+  // Mutually exclusive with `auth_token`.
+  // If you set both secret reference fields, use the same reference in both.
+  // Read methods return the reference in `auth_token_mysterybox_secret`.
+  MysteryBoxSecretRef auth_token_secretstash_secret = 37 [(field_behavior) = INPUT_ONLY];
 
   // EnvironmentVariable defines an environment variable for the endpoint's container.
   message EnvironmentVariable {
@@ -304,7 +311,7 @@ message EndpointSpec {
         // Get returns the values only with view SECRET.
         S3Credentials credentials = 4;
 
-        // Reference to a MysteryBox secret containing S3 credentials.
+        // Reference to a SecretStash secret containing S3 credentials.
         MysteryBoxSecretRef mysterybox_secret = 5;
       }
 
@@ -331,9 +338,9 @@ message EndpointSpec {
         ];
       }
 
-      // Reference to a MysteryBox secret.
+      // Reference to a SecretStash secret.
       message MysteryBoxSecretRef {
-        // MysteryBox secret ID.
+        // SecretStash secret ID.
         // If you omit it, the service sets it from version_id.
         string secret_id = 1 [
           (field_behavior) = NON_EMPTY_DEFAULT,
@@ -342,7 +349,7 @@ message EndpointSpec {
           }
         ];
 
-        // MysteryBox secret version ID.
+        // SecretStash secret version ID.
         // If you omit it, the service sets the primary version of the secret at create time.
         string version_id = 2 [
           (field_behavior) = NON_EMPTY_DEFAULT,
@@ -390,7 +397,7 @@ message EndpointSpec {
     }];
 
     // File content. On create, must contain between 1 byte and 64 KiB
-    // (one mystery box secret payload).
+    // (one SecretStash secret payload).
     // Returned only by Get with view SECRET.
     bytes content = 2 [
       (buf.validate.field) = {
@@ -405,9 +412,9 @@ message EndpointSpec {
     ];
   }
 
-  // Reference to a MysteryBox secret.
+  // Reference to a SecretStash secret.
   message MysteryBoxSecretRef {
-    // MysteryBox secret ID.
+    // SecretStash secret ID.
     // If you omit it, the service sets it from version_id.
     string secret_id = 1 [
       (field_behavior) = NON_EMPTY_DEFAULT,
@@ -416,7 +423,7 @@ message EndpointSpec {
       }
     ];
 
-    // MysteryBox secret version ID.
+    // SecretStash secret version ID.
     // If you omit it, the service sets the primary version of the secret at create time.
     string version_id = 2 [
       (field_behavior) = NON_EMPTY_DEFAULT,

@@ -202,10 +202,11 @@ message DevlabSpec {
   // paths. File content is returned only by Get with view SECRET.
   repeated FileInjection injected_files = 33 [(field_behavior) = IMMUTABLE];
 
-  // The MysteryBox secret that contains the authentication token under the `AUTH_TOKEN` payload key.
+  // The SecretStash secret that contains the authentication token under the `AUTH_TOKEN` payload key.
   // This field enables an authentication proxy for the Devlab's HTTP ports.
   // The proxy rejects requests without an `Authorization: Bearer <token>` header that contains the matching token.
-  // If absent, Serverless does not add this bearer-token check.
+  // To disable the bearer-token check, omit the secret reference.
+  // Read methods return the reference in this field.
   MysteryBoxSecretRef auth_token_mysterybox_secret = 34 [(field_behavior) = IMMUTABLE];
 
   // GPU model and optional count, such as ["H100:8"]. An omitted count means one GPU.
@@ -238,6 +239,15 @@ message DevlabSpec {
         }
       }
     }
+  ];
+
+  // Preferred field for the SecretStash secret that contains `AUTH_TOKEN`.
+  // This secret enables bearer-token authentication for the Devlab's HTTP ports.
+  // If you set both secret reference fields, use the same reference in both.
+  // Read methods return the reference in `auth_token_mysterybox_secret`.
+  MysteryBoxSecretRef auth_token_secretstash_secret = 38 [
+    (field_behavior) = INPUT_ONLY,
+    (field_behavior) = IMMUTABLE
   ];
 
   // EnvironmentVariable defines an environment variable for the Devlab's container.
@@ -387,7 +397,7 @@ message DevlabSpec {
       // S3 region.
       string region = 2 [(buf.validate.field).required = true];
 
-      // Reference to a MysteryBox secret containing S3 credentials.
+      // Reference to a SecretStash secret containing S3 credentials.
       MysteryBoxSecretRef mysterybox_secret = 3 [(buf.validate.field).required = true];
     }
   }
@@ -474,7 +484,7 @@ message DevlabSpec {
     }];
 
     // File content. On create, must contain between 1 byte and 64 KiB
-    // (one mystery box secret payload).
+    // (one SecretStash secret payload).
     // Returned only by Get with view SECRET.
     bytes content = 2 [
       (buf.validate.field) = {
@@ -516,14 +526,14 @@ message DevlabSpec {
     ];
   }
 
-  // Reference to a MysteryBox secret.
+  // Reference to a SecretStash secret.
   message MysteryBoxSecretRef {
-    // MysteryBox secret ID.
+    // SecretStash secret ID.
     string secret_id = 1 [(nid) = {
       resource: ["mbsec"]
     }];
 
-    // MysteryBox secret version ID.
+    // SecretStash secret version ID.
     string version_id = 2 [(nid) = {
       resource: ["mbsecver"]
     }];

@@ -285,7 +285,7 @@ message JobSpec {
         // Unmasked values are returned only by Get with view SECRET.
         S3Credentials credentials = 4;
 
-        // Reference to a MysteryBox secret containing S3 credentials.
+        // Reference to a SecretStash secret containing S3 credentials.
         MysteryBoxSecretRef mysterybox_secret = 5;
       }
 
@@ -307,14 +307,14 @@ message JobSpec {
         string session_token = 3 [(sensitive) = true];
       }
 
-      // Reference to a MysteryBox secret.
+      // Reference to a SecretStash secret.
       message MysteryBoxSecretRef {
-        // MysteryBox secret ID.
+        // SecretStash secret ID.
         string secret_id = 1 [(nid) = {
           resource: ["mbsec"]
         }];
 
-        // MysteryBox secret version ID.
+        // SecretStash secret version ID.
         string version_id = 2 [(nid) = {
           resource: ["mbsecver"]
         }];
@@ -354,7 +354,7 @@ message JobSpec {
     }];
 
     // File content. On create, must contain between 1 byte and 64 KiB
-    // (one mystery box secret payload).
+    // (one SecretStash secret payload).
     // Returned only by Get with view SECRET.
     bytes content = 2 [
       (buf.validate.field) = {
@@ -368,14 +368,14 @@ message JobSpec {
     ];
   }
 
-  // Reference to a MysteryBox secret.
+  // Reference to a SecretStash secret.
   message MysteryBoxSecretRef {
-    // MysteryBox secret ID.
+    // SecretStash secret ID.
     string secret_id = 1 [(nid) = {
       resource: ["mbsec"]
     }];
 
-    // MysteryBox secret version ID.
+    // SecretStash secret version ID.
     string version_id = 2 [(nid) = {
       resource: ["mbsecver"]
     }];

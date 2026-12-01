@@ -78,12 +78,15 @@ message NebiusObjectStorageDestination {
   // Destination bucket, specified either by ID or by name within a project.
   oneof bucket {
     // ID of the destination Object Storage bucket.
-    string id = 1 [(nid) = {
-      resource: ["storagebucket"]
-    }];
+    string id = 1 [
+      (field_behavior) = IMMUTABLE,
+      (nid) = {
+        resource: ["storagebucket"]
+      }
+    ];
 
     // Destination bucket.
-    NebiusObjectStorageBucketByName by_name = 2;
+    NebiusObjectStorageBucketByName by_name = 2 [(field_behavior) = IMMUTABLE];
   }
 
   // Key prefix under which exported objects are written. Defaults to `logs/`.
