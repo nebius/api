@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package nebius.logging.v1;
+
+import "buf/validate/validate.proto";
+import "nebius/annotations.proto";
+import "nebius/common/v1/metadata.proto";
+import "nebius/common/v1/operation.proto";
+import "nebius/logging/v1/stream.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/logging/v1";
+option java_multiple_files = true;
+option java_outer_classname = "StreamServiceProto";
+option java_package = "ai.nebius.pub.logging.v1";
+
+// StreamService manages log streams. A log stream continuously exports logs that match a filter to a sink.
+service StreamService {
+  option (api_service_name) = "cpl.teplo";
+
+  // Returns the specified log stream.
+  rpc Get(GetStreamRequest) returns (Stream);
+
+  // Returns the log stream with the specified name in the specified parent container.
+  rpc GetByName(common.v1.GetByNameRequest) returns (Stream);
+
+  // Lists the log streams in the specified parent container.
+  rpc List(ListStreamsRequest) returns (ListStreamsResponse);
+
+  // Creates a log stream.
+  rpc Create(CreateStreamRequest) returns (common.v1.Operation);
+
+  // Updates the specified log stream.
+  rpc Update(UpdateStreamRequest) returns (common.v1.Operation);
+
+  // Deletes the specified log stream.
+  rpc Delete(DeleteStreamRequest) returns (common.v1.Operation);
+}
+
+message GetStreamRequest {
+  // ID of the log stream to return.
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["loggingstream"]
+    }
+  ];
+}
+
+message ListStreamsRequest {
+  // ID of the parent container to list log streams from.
+  string parent_id = 1 [(buf.validate.field).required = true];
+
+  // Maximum number of items to return in the response.
+  int64 page_size = 2;
+
+  // Token from the previous response to get the next page of results.
+  string page_token = 3;
+}
+
+message ListStreamsResponse {
+  // List of log streams.
+  repeated Stream items = 1;
+
+  // Token to get the next page of results. It is empty on the last page.
+  string next_page_token = 2;
+}
+
+message CreateStreamRequest {
+  // Metadata of the log stream to create.
+  common.v1.ResourceMetadata metadata = 1 [(buf.validate.field).required = true];
+
+  // Specification of the log stream to create.
+  StreamSpec spec = 2 [(buf.validate.field).required = true];
+}
+
+message UpdateStreamRequest {
+  // Metadata of the log stream to update.
+  common.v1.ResourceMetadata metadata = 1 [(buf.validate.field).required = true];
+
+  // Specification of the log stream to update.
+  StreamSpec spec = 2 [(buf.validate.field).required = true];
+}
+
+message DeleteStreamRequest {
+  // ID of the log stream to delete.
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["loggingstream"]
+    }
+  ];
+}

@@ -69,6 +69,10 @@
   * [nebius.common.v1.OperationService](nebius/common/v1/operation_service.proto)
   * [nebius.mysterybox.v1.SecretService](nebius/mysterybox/v1/secret_service.proto)
   * [nebius.mysterybox.v1.SecretVersionService](nebius/mysterybox/v1/secret_version_service.proto)
+* cpl.secretstash.api.nebius.cloud:443
+  * [nebius.common.v1.OperationService](nebius/common/v1/operation_service.proto)
+  * [nebius.secretstash.v1.SecretService](nebius/secretstash/v1/secret_service.proto)
+  * [nebius.secretstash.v1.SecretVersionService](nebius/secretstash/v1/secret_version_service.proto)
 * cpl.storage.api.nebius.cloud:443
   * [nebius.common.v1.OperationService](nebius/common/v1/operation_service.proto)
   * [nebius.storage.v1.BucketService](nebius/storage/v1/bucket_service.proto)
@@ -76,6 +80,7 @@
 * cpl.teplo.api.nebius.cloud:443
   * [nebius.common.v1.OperationService](nebius/common/v1/operation_service.proto)
   * [nebius.logging.v1.LogExportService](nebius/logging/v1/log_export_service.proto)
+  * [nebius.logging.v1.StreamService](nebius/logging/v1/stream_service.proto)
 * deployment-manager.mkt.api.nebius.cloud:443
   * [nebius.applications.v1alpha1.K8sReleaseService](nebius/applications/v1alpha1/k8s_release_service.proto)
   * [nebius.common.v1.OperationService](nebius/common/v1/operation_service.proto)
@@ -88,6 +93,8 @@
   * [nebius.kms.v1.SymmetricCryptoService](nebius/kms/v1/symmetric_crypto_service.proto)
 * dpl.mysterybox.api.nebius.cloud:443
   * [nebius.mysterybox.v1.PayloadService](nebius/mysterybox/v1/payload_service.proto)
+* dpl.secretstash.api.nebius.cloud:443
+  * [nebius.secretstash.v1.PayloadService](nebius/secretstash/v1/payload_service.proto)
 * maintenance.msp.api.nebius.cloud:443
   * [nebius.maintenance.v1alpha1.MaintenanceService](nebius/maintenance/v1alpha1/maintenance_service.proto)
 * mk8s.api.nebius.cloud:443

@@ -39,6 +39,15 @@ message FederationSpec {
     // SAML federation settings.
     SamlSettings saml_settings = 10;
   }
+
+  // IDs of groups that new users of this federation join automatically.
+  // When `user_account_auto_creation` is enabled, IAM adds users to these groups as it creates their accounts at first sign-in.
+  // Only existing tenant-level groups in the same tenant as the federation are allowed.
+  // This setting does not apply to existing users or manually created accounts.
+  // Updating this list does not modify existing (previously automatically created according to the previous policy) group memberships.
+  repeated string default_group_ids = 22 [(nid) = {
+    resource: ["group"]
+  }];
 }
 
 message SamlSettings {

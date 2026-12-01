@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package nebius.secretstash.v1;
+
+import "buf/validate/validate.proto";
+import "nebius/annotations.proto";
+import "nebius/secretstash/v1/payload.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/secretstash/v1";
+option java_multiple_files = true;
+option java_outer_classname = "PayloadServiceProto";
+option java_package = "ai.nebius.pub.secretstash.v1";
+
+// Provides access to decrypted secret payloads.
+service PayloadService {
+  option (api_service_name) = "dpl.secretstash";
+
+  // Returns the secret's payload in its decrypted format.
+  rpc Get(GetPayloadRequest) returns (SecretPayload);
+
+  // Returns the secret's payload value by key in its decrypted format.
+  rpc GetByKey(GetPayloadByKeyRequest) returns (SecretPayloadEntry);
+}
+
+message GetPayloadRequest {
+  // ID of the secret that contains the payload.
+  string secret_id = 1 [(nid) = {
+    resource: ["mbsec"]
+  }];
+
+  // Desired version of the secret. If not provided, the primary version of the secret will be returned.
+  string version_id = 2 [
+    (field_behavior) = NON_EMPTY_DEFAULT,
+    (nid) = {
+      resource: ["mbsecver"]
+    }
+  ];
+}
+
+message GetPayloadByKeyRequest {
+  // ID of the secret that contains the payload.
+  string secret_id = 1 [(nid) = {
+    resource: ["mbsec"]
+  }];
+
+  // Desired version of the secret. If not provided, the primary version of the secret will be returned.
+  string version_id = 2 [
+    (field_behavior) = NON_EMPTY_DEFAULT,
+    (nid) = {
+      resource: ["mbsecver"]
+    }
+  ];
+
+  // Payload's key to be retrieved.
+  string key = 3 [(buf.validate.field).required = true];
+}
+
+message SecretPayload {
+  // Secret's version related to returned payload.
+  string version_id = 1;
+
+  // Payload entries containing the key‑value pair.
+  repeated Payload data = 2;
+}
+
+message SecretPayloadEntry {
+  // Secret's version related to returned payload.
+  string version_id = 1;
+
+  // Payload entry containing the key‑value pair.
+  Payload data = 2;
+}

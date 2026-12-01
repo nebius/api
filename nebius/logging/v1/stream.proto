@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package nebius.logging.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "nebius/annotations.proto";
+import "nebius/common/v1/metadata.proto";
+import "nebius/logging/v1/log_export.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/logging/v1";
+option java_multiple_files = true;
+option java_outer_classname = "StreamProto";
+option java_package = "ai.nebius.pub.logging.v1";
+
+// Stream specifies logging stream parameters. metadata.parent_id defines the parent container to stream logs from.
+message Stream {
+  common.v1.ResourceMetadata metadata = 1 [(buf.validate.field).required = true];
+
+  StreamSpec spec = 2 [(buf.validate.field).required = true];
+
+  StreamStatus status = 3;
+}
+
+message StreamSpec {
+  // filter controls which logs are part of the stream.
+  StreamFilter filter = 1 [(buf.validate.field).required = true];
+
+  // sink is a destination to write logs to.
+  StreamSink sink = 2 [(buf.validate.field).required = true];
+
+  // format defines how log entries are written to the sink.
+  StreamFormat format = 3 [(buf.validate.field).required = true];
+
+  // If set, logging stream would not be active and its effect on routing logs would not be applied.
+  bool disabled = 5;
+}
+
+message StreamStatus {
+  // State is the current state of the stream.
+  enum State {
+    UNKNOWN = 0;
+
+    ACTIVE = 1;
+
+    DISABLED = 2;
+
+    ERROR = 3;
+  }
+
+  State state = 1;
+
+  // last error message when state = ERROR
+  string last_error_message = 2;
+
+  // time the stream entered state = ERROR; unset in other states
+  google.protobuf.Timestamp error_since = 4;
+
+  // ID of the destination Object Storage bucket. The service resolves it from `spec.sink.object_storage` on create.
+  string object_storage_bucket_id = 5 [(nid) = {
+    resource: ["storagebucket"]
+  }];
+}
+
+message StreamFilter {
+  // LogQL match expression selecting log entries to export.
+  // Example: `{app="myapp"} |= "error"` selects logs from app "myapp" containing the word "error".
+  string match_expression = 1 [(buf.validate.field).required = true];
+}
+
+message StreamSink {
+  // Defines the destination where the stream's logs will be exported.
+  oneof target {
+    option (buf.validate.oneof).required = true;
+
+    // Destination object storage where exported logs are written.
+    NebiusObjectStorageDestination object_storage = 1;
+  }
+}
+
+message StreamFormat {
+  // configuration for structured log output format.
+  message LogAttributes {
+    // list of attributes to write to log stream, empty means all attributes.
+    repeated string attributes = 1;
+  }
+
+  // configuration for "message-as-json" log output format.
+  message MessageJSON {}
+
+  // Selects the output format for the log stream.
+  oneof stream_mode {
+    option (buf.validate.oneof).required = true;
+
+    // Enables structured log mode output format (timestamp, level, __region__, message, attributes map).
+    LogAttributes log_attributes_mode = 1;
+
+    // Enables "message-as-json" output format.
+    MessageJSON message_json_mode = 2 [(field_behavior) = MEANINGFUL_EMPTY_VALUE];
+  }
+}

@@ -21,7 +21,16 @@ service JobService {
   rpc Get(GetJobRequest) returns (Job);
 
   // Returns the specified job by name.
-  rpc GetByName(GetJobByNameRequest) returns (Job);
+  //
+  // Deprecated: Use List with filter = 'metadata.name = "name"'.
+  rpc GetByName(GetJobByNameRequest) returns (Job) {
+    option deprecated = true;
+
+    option (method_deprecation_details) = {
+      effective_at: "2027-02-01"
+      description: "Use List with filter = 'metadata.name = \"name\"'. In the CLI, use list --filter. Matching is exact and case-sensitive; duplicate names can return multiple resources."
+    };
+  }
 
   // Retrieves a list of jobs.
   rpc List(ListJobsRequest) returns (ListJobsResponse);
@@ -83,6 +92,12 @@ message ListJobsRequest {
   int64 page_size = 2;
 
   string page_token = 3;
+
+  // Filters results by exact, case-sensitive metadata.name equality. For example: metadata.name = "training".
+  // The name is a JSON string. Escape double quotes and backslashes with a backslash. Other expressions are invalid.
+  // Results can contain multiple resources with the same name.
+  // Keep the filter unchanged across pages.
+  string filter = 5;
 }
 
 message CreateJobRequest {
