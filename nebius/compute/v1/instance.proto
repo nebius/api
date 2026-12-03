@@ -61,6 +61,9 @@ message InstanceSpec {
   AttachedDiskSpec boot_disk = 5 [(buf.validate.field).required = true];
 
   // List of additional data disks attached to the instance beyond the boot disk.
+  // Removing a `managed_disk` entry from this list deletes the disk.
+  // To detach and keep the disk, first change the entry to `existing_disk` with the disk's ID.
+  // Then remove the entry from `secondary_disks` in a separate update.
   repeated AttachedDiskSpec secondary_disks = 6;
 
   // List of Shared Filesystems attached to the instance.

@@ -353,14 +353,14 @@ message JobSpec {
       required: true
     }];
 
-    // File content. On create, must contain between 1 byte and 64 KiB
-    // (one SecretStash secret payload).
+    // File content. Fixed mode allows up to 64 KiB per file.
+    // In Auto mode, the service sets the limits, up to 3 MiB in total.
     // Returned only by Get with view SECRET.
     bytes content = 2 [
       (buf.validate.field) = {
         bytes: {
           min_len: 1
-          max_len: 65536
+          max_len: 3145728
         }
         ignore: IGNORE_IF_ZERO_VALUE
       },

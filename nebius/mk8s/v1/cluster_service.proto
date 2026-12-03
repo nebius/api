@@ -37,6 +37,10 @@ service ClusterService {
 
   // ListControlPlaneVersions returns all k8s release versions available in Nebius API.
   rpc ListControlPlaneVersions(ListClusterControlPlaneVersionsRequest) returns (ListClusterControlPlaneVersionsResponse);
+
+  // Returns the upgrade checks of a cluster for the next Kubernetes minor version.
+  // The checks show what can break after the upgrade. They do not prevent an upgrade.
+  rpc GetUpgradeChecks(GetClusterUpgradeChecksRequest) returns (ClusterUpgradeChecks);
 }
 
 message CreateClusterRequest {
@@ -145,4 +149,130 @@ message ClusterControlPlaneVersion {
   // Deprecated marks version to be soon deleted from API.
   // Creation of clusters with this version is forbidden.
   bool deprecated = 4;
+}
+
+message GetClusterUpgradeChecksRequest {
+  // ID of the cluster to check.
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["mk8scluster"]
+    }
+  ];
+}
+
+message ClusterUpgradeChecks {
+  // Current Kubernetes version of the cluster control plane, in the MAJOR.MINOR format. Example: "1.32".
+  string current_version = 1;
+
+  // Kubernetes version that the checks apply to, in the MAJOR.MINOR format. Example: "1.33".
+  // It is the next minor version after `current_version`.
+  // It is empty when no newer version is available. Then the list of checks is also empty.
+  string target_version = 2;
+
+  // Time when the service computed the results.
+  google.protobuf.Timestamp evaluated_at = 3;
+
+  // Results of the checks for `target_version`.
+  repeated ClusterUpgradeCheck checks = 4;
+}
+
+message ClusterUpgradeCheck {
+  // Type of the check.
+  enum Type {
+    TYPE_UNSPECIFIED = 0;
+
+    // Clients called Kubernetes APIs that the target version removes.
+    // Custom resources and their APIs are not checked.
+    REMOVED_API_USAGE = 1;
+
+    // Node groups are too far from the target control-plane version.
+    // The API rejects the version change of such a cluster.
+    NODE_VERSION_SKEW = 2;
+  }
+
+  // Result of the check. A result describes what the service observed. It does not say whether the upgrade is safe.
+  enum Result {
+    RESULT_UNSPECIFIED = 0;
+
+    // The check found a problem. The details name it.
+    ISSUE_DETECTED = 1;
+
+    // The check found no problem. This is not a promise that the upgrade is safe.
+    NO_ISSUE_DETECTED = 2;
+
+    // The check cannot get a result. For example, the observed period is shorter than the check needs.
+    // The message explains the reason.
+    UNKNOWN = 3;
+  }
+
+  // Type of the check.
+  Type type = 1;
+
+  // Result of the check.
+  Result result = 2;
+
+  // Explanation of the result for a person. It also describes the limits of the check.
+  string message = 3;
+
+  // Findings of the check. The field is set only when the result is `ISSUE_DETECTED`.
+  // Its type matches the type of the check.
+  oneof details {
+    // Findings of the removed API usage check.
+    RemovedAPIUsageDetails removed_api_usage = 4;
+
+    // Findings of the node version skew check.
+    NodeVersionSkewDetails node_version_skew = 5;
+  }
+}
+
+message RemovedAPIUsageDetails {
+  // Start of the observed period.
+  // The period covers 30 days and ends at the end of the last full UTC day, so it does not include the current day.
+  google.protobuf.Timestamp period_start = 1;
+
+  // End of the observed period.
+  google.protobuf.Timestamp period_end = 2;
+
+  // Removed APIs that clients called in the observed period.
+  repeated RemovedAPIUsage usages = 3;
+}
+
+message RemovedAPIUsage {
+  // API group. It is empty for the core group. Example: "flowcontrol.apiserver.k8s.io".
+  string group = 1;
+
+  // API version. Example: "v1beta3".
+  string version = 2;
+
+  // Plural name of the resource. Example: "flowschemas".
+  string resource = 3;
+
+  // Name of the subresource. It is empty for calls to the resource itself. Example: "status".
+  string subresource = 4;
+
+  // Kubernetes version that removes the API, in the MAJOR.MINOR format. Example: "1.32".
+  string removed_in = 5;
+
+  // Approximate time of the last observed call. The exact time of a call is not known.
+  google.protobuf.Timestamp last_observed_at = 6;
+}
+
+message NodeVersionSkewDetails {
+  // Node groups whose version is out of the version skew policy for the target version.
+  repeated NodeGroupVersionSkew node_groups = 1;
+}
+
+message NodeGroupVersionSkew {
+  // ID of the node group.
+  string node_group_id = 1 [(nid) = {
+    resource: ["mk8snodegroup"]
+  }];
+
+  // Current Kubernetes version of the node group, in the MAJOR.MINOR format. Example: "1.29".
+  string version = 2;
+
+  // Earliest node group version that the target control-plane version supports, in the MAJOR.MINOR format.
+  // Example: "1.30".
+  string min_supported_version = 3;
 }
