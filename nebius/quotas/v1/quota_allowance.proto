@@ -15,8 +15,7 @@ message QuotaAllowanceSpec {
   // Total amount of resources allocated.
   optional uint64 limit = 1;
 
-  // Name of the region where the quota is allocated.
-  // Example: "eu-north1".
+  // Region in which the quota is allocated, such as `eu-north1` or `us-central1`.
   string region = 2 [(field_behavior) = IMMUTABLE];
 }
 

@@ -32,7 +32,7 @@ service EndpointService {
     };
   }
 
-  // Retrieves a list of endpoints.
+  // Lists endpoints.
   rpc List(ListEndpointsRequest) returns (ListEndpointsResponse);
 
   // Creates an endpoint.

@@ -18,7 +18,7 @@ service PlatformService {
   // Retrieves detailed information about a specific compute platform by its parent and name.
   rpc GetByName(common.v1.GetByNameRequest) returns (Platform);
 
-  // Lists all compute platforms within a specified parent.
+  // Lists all compute platforms within the specified parent.
   rpc List(ListPlatformsRequest) returns (ListPlatformsResponse);
 }
 

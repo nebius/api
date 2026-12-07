@@ -22,7 +22,7 @@ service CapacityBlockGroupService {
   // Get Capacity Block Group by its specification.
   rpc GetByResourceAffinity(GetCapacityBlockGroupByResourceAffinityRequest) returns (CapacityBlockGroup);
 
-  // List all Capacity Block Groups for the specified Tenant.
+  // List all Capacity Block Groups for the specified tenant.
   rpc List(ListCapacityBlockGroupsRequest) returns (ListCapacityBlockGroupsResponse);
 
   // List virtual machines instances' IDs that occupy a Capacity Block Group by its ID.
@@ -41,7 +41,7 @@ message GetCapacityBlockGroupRequest {
   ];
 }
 
-// Get a Capacity Block Group in a Tenant by its Resource Affinity.
+// Get a Capacity Block Group in a tenant by its resource affinity.
 message GetCapacityBlockGroupByResourceAffinityRequest {
   // Tenant ID of the Capacity Block Group.
   string parent_id = 1 [
@@ -54,15 +54,14 @@ message GetCapacityBlockGroupByResourceAffinityRequest {
     }
   ];
 
-  // Name of the region where the Capacity Block Group is allocated.
-  // Example: "eu-north1".
+  // Region in which the Capacity Block Group is allocated, such as `eu-north1` or `us-central1`.
   string region = 2 [(buf.validate.field).required = true];
 
   // Specifications of the Capacity Block Group.
   ResourceAffinity resource_affinity = 3 [(buf.validate.field).required = true];
 }
 
-// List Capacity Block Groups by a Tenant ID.
+// List Capacity Block Groups by a tenant ID.
 message ListCapacityBlockGroupsRequest {
   // Tenant ID of the Capacity Block Group.
   string parent_id = 1 [
@@ -88,7 +87,7 @@ message ListCapacityBlockGroupsRequest {
   string page_token = 3;
 }
 
-// All existing Capacity Block Groups in a Tenant.
+// All existing Capacity Block Groups in a tenant.
 message ListCapacityBlockGroupsResponse {
   // List of Capacity Block Groups on this result page.
   repeated CapacityBlockGroup items = 1;
@@ -97,7 +96,7 @@ message ListCapacityBlockGroupsResponse {
   string next_page_token = 2;
 }
 
-// List reservations instances in a Capacity Block Group by its ID.
+// List the IDs of the virtual machine instances that occupy a Capacity Block Group.
 message ListCapacityBlockGroupResourcesRequest {
   // ID of a Capacity Block Group.
   string id = 1 [

@@ -22,7 +22,7 @@ service DiskSnapshotService {
   // Retrieves information about a snapshot by its parent and name.
   rpc GetByName(common.v1.GetByNameRequest) returns (DiskSnapshot);
 
-  // Lists all snapshots in a specific parent resource.
+  // Lists all snapshots within the specified parent.
   rpc List(ListDiskSnapshotsRequest) returns (ListDiskSnapshotsResponse);
 
   // Lists all snapshots with a specific source disk.

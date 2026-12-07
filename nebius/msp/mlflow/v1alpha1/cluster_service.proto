@@ -22,7 +22,7 @@ service ClusterService {
   // Returns the specified cluster.
   rpc GetByName(GetClusterByNameRequest) returns (Cluster);
 
-  // Retrieves a list of clusters.
+  // Lists clusters.
   rpc List(ListClustersRequest) returns (ListClustersResponse);
 
   // Creates a cluster.

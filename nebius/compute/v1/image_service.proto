@@ -28,7 +28,7 @@ service ImageService {
   // Image families are used to organize related images and ensure easy access to the latest version.
   rpc GetLatestByFamily(GetImageLatestByFamilyRequest) returns (Image);
 
-  // Lists all images in a specific parent resource.
+  // Lists all images within the specified parent.
   rpc List(ListImagesRequest) returns (ListImagesResponse);
 
   // Creates a new image resource.
@@ -119,8 +119,8 @@ message ListImagesResponse {
 }
 
 message ListPublicRequest {
-  // Region name (eu-north2, us-central1, eu-west1, etc.)
-  // For details, see https://docs.nebius.com/overview/regions
+  // Region in which to list public images, such as `eu-north1` or `us-central1`.
+  // Learn more: https://docs.nebius.com/overview/regions
   string region = 1 [(buf.validate.field).required = true];
 
   int64 page_size = 2;

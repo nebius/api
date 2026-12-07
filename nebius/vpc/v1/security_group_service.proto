@@ -20,13 +20,13 @@ service SecurityGroupService {
   // Retrieves a security group by its ID.
   rpc Get(GetSecurityGroupRequest) returns (SecurityGroup);
 
-  // Retrieves a security group by its name within a specified parent.
+  // Retrieves a security group by its name within the specified parent.
   rpc GetByName(GetSecurityGroupByNameRequest) returns (SecurityGroup);
 
-  // Lists security groups within a specified parent.
+  // Lists security groups within the specified parent.
   rpc List(ListSecurityGroupsRequest) returns (ListSecurityGroupsResponse);
 
-  // Lists security groups across regions for the specified parent.
+  // Lists security groups within the specified parent across available regions.
   rpc ListAggregated(ListAggregatedSecurityGroupsRequest) returns (ListSecurityGroupsResponse);
 
   // Lists security groups in a specified network.

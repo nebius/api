@@ -27,10 +27,10 @@ service NetworkService {
   // Retrieves the default network and its default subnet for a specified project.
   rpc GetDefault(GetDefaultNetworkRequest) returns (GetDefaultNetworkResponse);
 
-  // Lists networks within a specified parent.
+  // Lists networks within the specified parent.
   rpc List(ListNetworksRequest) returns (ListNetworksResponse);
 
-  // Lists networks across regions for the specified parent.
+  // Lists networks within the specified parent across available regions.
   rpc ListAggregated(ListAggregatedNetworksRequest) returns (ListNetworksResponse);
 
   // Creates a new network with the specified configuration.

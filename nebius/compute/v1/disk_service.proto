@@ -23,7 +23,7 @@ service DiskService {
   // Retrieves information about a disk by its parent and name.
   rpc GetByName(common.v1.GetByNameRequest) returns (Disk);
 
-  // Lists all disks within a specified parent.
+  // Lists all disks within the specified parent.
   rpc List(ListDisksRequest) returns (ListDisksResponse);
 
   // Creates a new disk with the specified configuration.

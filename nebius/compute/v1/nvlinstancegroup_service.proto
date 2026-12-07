@@ -25,7 +25,7 @@ service NVLInstanceGroupService {
   // GetByName retrieves the specified NVL InstanceGroup by its parent and name.
   rpc GetByName(common.v1.GetByNameRequest) returns (NVLInstanceGroup);
 
-  // List lists all NVL InstanceGroups in the specified parent.
+  // Lists all NVL InstanceGroups within the specified parent.
   rpc List(ListNVLInstanceGroupsRequest) returns (ListNVLInstanceGroupsResponse);
 
   // Update modifies the specified NVL InstanceGroup by its ID.

@@ -32,7 +32,7 @@ service DevlabService {
     };
   }
 
-  // Retrieves a list of Devlabs.
+  // Lists Devlabs.
   rpc List(ListDevlabsRequest) returns (ListDevlabsResponse);
 
   // Creates a Devlab.

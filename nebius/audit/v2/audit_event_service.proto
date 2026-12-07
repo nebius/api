@@ -64,8 +64,8 @@ message ListAuditEventRequest {
   // Type of audit event to filter by.
   EventType event_type = 7;
 
-  // Region to retrieve audit logs (e.g. eu-north2, us-central1, eu-west1)
-  // See https://docs.nebius.com/overview/regions
+  // Region in which to list audit events, such as `eu-north1` or `us-central1`.
+  // Learn more: https://docs.nebius.com/overview/regions
   string region = 8 [(buf.validate.field).required = true];
 }
 

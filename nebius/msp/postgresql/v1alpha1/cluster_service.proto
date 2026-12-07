@@ -29,8 +29,7 @@ service ClusterService {
   // It should be used as a hint of cluster configuration in case of backup restoration.
   rpc GetForBackup(GetClusterForBackupRequest) returns (Cluster);
 
-  // Retrieves the list of PostgreSQL Cluster resources that belong
-  // to the specified folder.
+  // Lists PostgreSQL clusters within the specified parent.
   rpc List(ListClustersRequest) returns (ListClustersResponse);
 
   // Creates a PostgreSQL cluster in the specified folder.

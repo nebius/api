@@ -20,13 +20,13 @@ service PoolService {
   // Retrieves a pool by its ID.
   rpc Get(GetPoolRequest) returns (Pool);
 
-  // Retrieves a pool by its name within a specified parent.
+  // Retrieves a pool by its name within the specified parent.
   rpc GetByName(GetPoolByNameRequest) returns (Pool);
 
-  // Lists pools within a specified parent.
+  // Lists pools within the specified parent.
   rpc List(ListPoolsRequest) returns (ListPoolsResponse);
 
-  // Lists pools across regions for the specified parent.
+  // Lists pools within the specified parent across available regions.
   rpc ListAggregated(ListAggregatedPoolsRequest) returns (ListPoolsResponse);
 
   // Lists pools that use a specified pool as their source.

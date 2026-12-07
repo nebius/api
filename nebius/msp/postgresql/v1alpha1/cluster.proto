@@ -194,7 +194,7 @@ message BackupSpec {
   }];
 
   // Time between two replication iterations.
-  // The minimum value is 1 minute. The default value is 15 minutes.
+  // The minimum value is 1 minute. The default value is 1 minute.
   google.protobuf.Duration replication_interval = 4 [(buf.validate.field) = {
     duration: {
       gte: {seconds: 60}
