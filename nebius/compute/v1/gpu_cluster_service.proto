@@ -17,13 +17,13 @@ option java_package = "ai.nebius.pub.compute.v1";
 service GpuClusterService {
   option (api_service_name) = "compute";
 
-  // Retrieves the specified GPU Cluster by its ID.
+  // Retrieves the specified GPU cluster by its ID.
   rpc Get(GetGpuClusterRequest) returns (GpuCluster);
 
-  // Retrieves the specified GPU Cluster by its parent and name.
+  // Retrieves the specified GPU cluster by its parent and name.
   rpc GetByName(common.v1.GetByNameRequest) returns (GpuCluster);
 
-  // Lists GPU Clusters in the specified parent.
+  // Lists GPU clusters within the specified parent.
   rpc List(ListGpuClustersRequest) returns (ListGpuClustersResponse);
 
   // Creates a new GPU Cluster.

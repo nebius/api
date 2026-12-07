@@ -29,8 +29,9 @@ message ListHardwareRequest {
     }
   ];
 
-  // Discovery region. Use the region selected by existing workload creation routing.
-  // This field does not change the routing of subsequent workload creation requests.
+  // Region in which to list eligible hardware.
+  // Must match the region selected for workload creation.
+  // Does not change the routing of subsequent workload creation requests.
   string region = 2 [(buf.validate.field).required = true];
 }
 

@@ -137,7 +137,6 @@ message GetByNameRequest {
   // Example: "compute.disk.size.network-ssd".
   string name = 2 [(buf.validate.field).required = true];
 
-  // Name of the region where the quota is allocated.
-  // Example: "eu-north1".
+  // Region in which the quota is allocated, such as `eu-north1` or `us-central1`.
   string region = 3 [(buf.validate.field).required = true];
 }

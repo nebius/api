@@ -23,7 +23,7 @@ service LogExportService {
   // Get the status of a single export operation by its ID.
   rpc GetExportInfo(GetExportInfoRequest) returns (ExportStatus);
 
-  // List export operations in the container given by `--parent-id`.
+  // Lists export operations within the specified parent.
   rpc ListExports(ListExportsRequest) returns (ListExportsResponse);
 
   // Cancel an in-progress export operation by its ID. Has no effect on exports that have already finished or failed.

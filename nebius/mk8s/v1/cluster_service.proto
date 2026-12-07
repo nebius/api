@@ -23,7 +23,7 @@ service ClusterService {
   // Returns a specific mk8s cluster by its unique name.
   rpc GetByName(common.v1.GetByNameRequest) returns (Cluster);
 
-  // Returns a list of all mk8s clusters in the specified project.
+  // Lists all mk8s clusters within the specified parent.
   rpc List(ListClustersRequest) returns (ListClustersResponse);
 
   // Creates a new mk8s cluster.

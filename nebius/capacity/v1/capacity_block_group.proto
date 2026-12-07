@@ -89,8 +89,7 @@ message CapacityBlockGroupStatus {
     USAGE_STATE_UNKNOWN = 3;
   }
 
-  // Name of the region where the Capacity Block Group is allocated.
-  // Example: "eu-north1".
+  // Region in which the Capacity Block Group is allocated, such as `eu-north1` or `us-central1`.
   string region = 1;
 
   // Specification of the Capacity Block Group.

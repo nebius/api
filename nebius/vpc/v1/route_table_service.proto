@@ -20,13 +20,13 @@ service RouteTableService {
   // Retrieves a route table by its ID.
   rpc Get(GetRouteTableRequest) returns (RouteTable);
 
-  // Retrieves a route table by its name within a specified parent.
+  // Retrieves a route table by its name within the specified parent.
   rpc GetByName(GetRouteTableByNameRequest) returns (RouteTable);
 
-  // Lists route tables within a specified parent.
+  // Lists route tables within the specified parent.
   rpc List(ListRouteTablesRequest) returns (ListRouteTablesResponse);
 
-  // Lists route tables across regions for the specified parent.
+  // Lists route tables within the specified parent across available regions.
   rpc ListAggregated(ListAggregatedRouteTablesRequest) returns (ListRouteTablesResponse);
 
   // Lists route tables that belong to a specified network.

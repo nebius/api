@@ -23,7 +23,7 @@ service FilesystemService {
   // Retrieves information about a filesystem by its parent and name.
   rpc GetByName(common.v1.GetByNameRequest) returns (Filesystem);
 
-  // Lists all filesystems within a specified parent.
+  // Lists all filesystems within the specified parent.
   rpc List(ListFilesystemsRequest) returns (ListFilesystemsResponse);
 
   // Creates a new filesystem with the specified configuration.

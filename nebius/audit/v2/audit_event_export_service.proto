@@ -37,7 +37,7 @@ message StartRequest {
   // Specification for the new export.
   AuditEventExportSpec spec = 2;
 
-  // Region to retrieve audit logs (e.g. eu-north2, us-central1, eu-west1)
+  // Region to retrieve audit logs, such as `eu-north1` or `us-central1`.
   // See https://docs.nebius.com/overview/regions
   string region = 3 [(buf.validate.field).required = true];
 }
@@ -62,8 +62,8 @@ message ListRequest {
   // Token for pagination, allowing the retrieval of the next set of results.
   string page_token = 3;
 
-  // Region to retrieve audit exports (e.g. eu-north2, us-central1, eu-west1)
-  // See https://docs.nebius.com/overview/regions
+  // Region in which to list audit exports, such as `eu-north1` or `us-central1`.
+  // Learn more: https://docs.nebius.com/overview/regions
   string region = 4 [(buf.validate.field).required = true];
 }
 

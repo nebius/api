@@ -20,13 +20,13 @@ service AllocationService {
   // Retrieves an allocation by its ID.
   rpc Get(GetAllocationRequest) returns (Allocation);
 
-  // Retrieves an allocation by its name within a specified parent.
+  // Retrieves an allocation by its name within the specified parent.
   rpc GetByName(GetAllocationByNameRequest) returns (Allocation);
 
-  // Lists allocations within a specified parent.
+  // Lists allocations within the specified parent.
   rpc List(ListAllocationsRequest) returns (ListAllocationsResponse);
 
-  // Lists allocations across regions for the specified parent.
+  // Lists allocations within the specified parent across available regions.
   rpc ListAggregated(ListAggregatedAllocationsRequest) returns (ListAllocationsResponse);
 
   // Lists allocations from a specified pool.

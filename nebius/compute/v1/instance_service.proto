@@ -29,7 +29,7 @@ service InstanceService {
   // If instance cannot be retrieved (e.g. not found) error is returned in place of instance instead.
   rpc BatchGet(BatchGetRequest) returns (BatchGetResponse);
 
-  // Lists all VM instances within a specified parent.
+  // Lists all VM instances within the specified parent.
   rpc List(ListInstancesRequest) returns (ListInstancesResponse);
 
   // Lists all VM instances that belong to the specified NVL instance group.

@@ -36,11 +36,6 @@ message JobSpec {
   option (buf.validate.message) = {
     cel: [
       {
-        id: "pricing_model_matches_preemptible"
-        message: "Select pricing_model.follows_spot_price or pricing_model.spot_pricing_policy for a preemptible workload. For a regular workload, select pricing_model.on_demand or omit pricing_model."
-        expression: "(has(this.pricing_model) && !has(this.pricing_model.on_demand)) == this.preemptible"
-      },
-      {
         id: "hardware_selector_exclusive"
         message: "Select either gpu or cpu"
         expression: "size(this.gpu) == 0 || size(this.cpu) == 0"

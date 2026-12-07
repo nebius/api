@@ -35,7 +35,7 @@ service SymmetricKeyService {
   // Returns the specified symmetric KMS key by name.
   rpc GetByName(GetSymmetricKeyByNameRequest) returns (SymmetricKey);
 
-  // Returns the list of symmetric KMS keys in the specified container.
+  // Lists symmetric KMS keys within the specified parent.
   rpc List(ListSymmetricKeysRequest) returns (ListSymmetricKeysResponse);
 
   // Schedules a symmetric KMS key for deletion.

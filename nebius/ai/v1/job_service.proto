@@ -32,7 +32,7 @@ service JobService {
     };
   }
 
-  // Retrieves a list of jobs.
+  // Lists jobs.
   rpc List(ListJobsRequest) returns (ListJobsResponse);
 
   // Creates a job.

@@ -31,7 +31,7 @@ service AsymmetricKeyService {
   // Returns the specified asymmetric KMS key by name.
   rpc GetByName(GetAsymmetricKeyByNameRequest) returns (AsymmetricKey);
 
-  // Returns the list of asymmetric KMS keys in the specified container.
+  // Lists asymmetric KMS keys within the specified parent.
   rpc List(ListAsymmetricKeysRequest) returns (ListAsymmetricKeysResponse);
 
   // Schedules an asymmetric KMS key for deletion.
