@@ -12,6 +12,7 @@ import "nebius/storage/v1/bucket_policy.proto";
 import "nebius/storage/v1/cors.proto";
 import "nebius/storage/v1/insecure_endpoint.proto";
 import "nebius/storage/v1/lifecycle.proto";
+import "nebius/storage/v1/read_optimized.proto";
 
 option go_package = "github.com/nebius/gosdk/proto/nebius/storage/v1";
 option java_multiple_files = true;
@@ -143,6 +144,9 @@ message BucketSpec {
   // It does not itself enable Last Access tracking.
   // A non-empty `last_access` overrides `lifecycle_configuration.last_access_filter`.
   LastAccessConfiguration last_access = 15;
+
+  // Configuration to optimize buckets for high read load.
+  ReadOptimized read_optimized = 18;
 }
 
 message BucketStatus {

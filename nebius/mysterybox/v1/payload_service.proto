@@ -6,12 +6,22 @@ import "buf/validate/validate.proto";
 import "nebius/annotations.proto";
 import "nebius/mysterybox/v1/payload.proto";
 
+option deprecated = true;
 option go_package = "github.com/nebius/gosdk/proto/nebius/mysterybox/v1";
 option java_multiple_files = true;
 option java_outer_classname = "PayloadServiceProto";
 option java_package = "ai.nebius.pub.mysterybox.v1";
+option (file_deprecation_details) = {
+  description: "The MysteryBox v1 API is deprecated. Use the SecretStash v1 API to access your existing secrets."
+  description_cli: "Use the 'secretstash v1' commands to access your existing secrets."
+};
 
 service PayloadService {
+  option deprecated = true;
+  option (service_deprecation_details) = {
+    description: "The MysteryBox v1 API is deprecated. Use the SecretStash v1 API to access your existing secrets."
+    description_cli: "Use the 'secretstash v1' commands to access your existing secrets."
+  };
   option (api_service_name) = "dpl.mysterybox";
 
   // Returns the secret's payload in its decrypted format.

@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package nebius.kms.v1;
+
+import "google/protobuf/timestamp.proto";
+import "nebius/annotations.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/kms/v1";
+option java_multiple_files = true;
+option java_outer_classname = "KeyImportProto";
+option java_package = "ai.nebius.pub.kms.v1";
+
+// Source of the cryptographic material in a KMS key.
+enum KeyMaterialProvisioning {
+  // Uses NEBIUS_GENERATED when the field is omitted during key creation.
+  KEY_MATERIAL_PROVISIONING_UNSPECIFIED = 0;
+
+  // Nebius generates and rotates the key material.
+  NEBIUS_GENERATED = 1;
+
+  // The customer imports externally generated key material.
+  IMPORTED = 2;
+}
+
+// Algorithm used to wrap key material before import.
+enum WrappingMethod {
+  // A wrapping method must be specified.
+  WRAPPING_METHOD_UNSPECIFIED = 0;
+
+  // RSA-4096 OAEP with SHA-256, MGF1-SHA-256, and an empty label.
+  // The wrapped material is one 512-byte RSA ciphertext.
+  // Supports AES-256 keys and EC PKCS#8 material.
+  // Encode the EC material with BER or DER.
+  // The unwrapped material must not exceed 446 bytes.
+  RSA_OAEP_4096_SHA_256 = 1;
+
+  // RSA-4096 OAEP wraps a fresh AES-256 key with SHA-256, MGF1-SHA-256,
+  // and an empty label. The AES key wraps the imported material with RFC 5649
+  // AES-KWP. The 512-byte RSA ciphertext precedes the AES-KWP ciphertext.
+  // Supports all import algorithms and is required for RSA-4096 material.
+  RSA_AES_KEY_WRAP_4096_SHA_256 = 2;
+}
+
+// Parameters for wrapping key material for a specific KMS key.
+message IssueImportParametersResponse {
+  // RSA-4096 wrapping public key encoded as DER SubjectPublicKeyInfo.
+  bytes public_key = 1 [(sensitive) = true];
+
+  // Opaque token bound to the target key, wrapping method, and expiry.
+  // The token may be reused until it expires. It does not grant permission
+  // to import material.
+  bytes import_token = 2 [(sensitive) = true];
+
+  // Time when the parameters expire, 24 hours after issuance.
+  google.protobuf.Timestamp expires_at = 3;
+}

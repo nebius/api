@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package nebius.kms.v1;
+
+import "google/protobuf/timestamp.proto";
+import "nebius/annotations.proto";
+import "nebius/common/v1/metadata.proto";
+import "nebius/kms/v1/key_import.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/kms/v1";
+option java_multiple_files = true;
+option java_outer_classname = "ImportParametersProto";
+option java_package = "ai.nebius.pub.kms.v1";
+
+// Audit Trails records this resource when IssueImportParameters issues wrapping parameters for a key.
+message ImportParameters {
+  option (resource_behavior) = UNNAMED;
+
+  common.v1.ResourceMetadata metadata = 1 [(nid) = {
+    parent_resource: [
+      "kmssymkey",
+      "kmsasymkey"
+    ]
+  }];
+
+  ImportParametersSpec spec = 2;
+
+  ImportParametersStatus status = 3;
+}
+
+message ImportParametersSpec {
+  // Algorithm used to wrap the imported material.
+  WrappingMethod wrapping_method = 1 [(field_behavior) = IMMUTABLE];
+}
+
+message ImportParametersStatus {
+  // Time when these parameters expire.
+  google.protobuf.Timestamp expires_at = 1;
+}

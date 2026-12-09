@@ -96,5 +96,8 @@ message Warning {
 
     // The service ignored a filter value in the request.
     CODE_IGNORED_FILTER_VALUE_REQUEST = 11;
+
+    // The client tool version is outdated. The client can continue to use it.
+    CODE_OUTDATED_TOOL_VERSION = 12;
   }
 }

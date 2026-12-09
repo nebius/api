@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package nebius.compute.v2;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "nebius/annotations.proto";
+import "nebius/common/v1/metadata.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/compute/v2";
+option java_multiple_files = true;
+option java_outer_classname = "MaintenanceEventProto";
+option java_package = "ai.nebius.pub.compute.v2";
+
+// Maintenance event for an NVL instance group.
+// Use nebius.compute.v2.MaintenanceService for these events.
+// Use nebius.compute.v1.MaintenanceService for individual instance maintenance.
+// Both APIs use the computemaintenance resource type, but each returns only its own events.
+message MaintenanceEvent {
+  option (resource_behavior) = UNNAMED;
+
+  common.v1.ResourceMetadata metadata = 1 [
+    (buf.validate.field).required = true,
+    (subfield_settings) = {
+      field_path: "id"
+      nid: {
+        resource: ["computemaintenance"]
+      }
+    }
+  ];
+
+  MaintenanceEventSpec spec = 2 [(buf.validate.field).required = true];
+
+  MaintenanceEventStatus status = 3 [(field_behavior) = OUTPUT_ONLY];
+}
+
+message MaintenanceEventSpec {
+  // nvlinstancegroup id
+  string resource_id = 1 [
+    (nid) = {
+      resource: ["computenvlinstancegroup"]
+    },
+    (buf.validate.field).required = true,
+    (field_behavior) = IMMUTABLE
+  ];
+
+  // True if the event source reports a planned infrastructure update, such as a rack firmware upgrade.
+  bool is_planned = 3 [(field_behavior) = IMMUTABLE];
+}
+
+message MaintenanceEventStatus {
+  // Reason for the maintenance event.
+  string maintenance_reason = 2;
+
+  // Time when the maintenance event finished.
+  google.protobuf.Timestamp finished_at = 4;
+
+  // Current deadline for the maintenance event.
+  google.protobuf.Timestamp deadline_at = 5;
+
+  // Ticket ID for the Support Center conversation with the client.
+  string support_center_ticket_id = 6;
+}
