@@ -8,6 +8,7 @@ import "nebius/annotations.proto";
 import "nebius/common/v1/metadata.proto";
 import "nebius/common/v1/operation.proto";
 import "nebius/kms/v1/asymmetric_key.proto";
+import "nebius/kms/v1/key_import.proto";
 
 option go_package = "github.com/nebius/gosdk/proto/nebius/kms/v1";
 option java_multiple_files = true;
@@ -25,6 +26,24 @@ service AsymmetricKeyService {
   // Updates an asymmetric KMS key.
   rpc Update(UpdateAsymmetricKeyRequest) returns (common.v1.Operation);
 
+  // Issues fresh wrapping parameters for an imported asymmetric key.
+  // Every call creates a new parameter set, even with the same X-Idempotency-Key.
+  rpc IssueImportParameters(IssueAsymmetricKeyImportParametersRequest) returns (IssueImportParametersResponse);
+
+  // Imports the private material into a pending asymmetric key and activates it.
+  // After destruction, only the same key pair can be restored. Returns a completed Operation.
+  // Exact retries with the same X-Idempotency-Key return the original Operation.
+  rpc ImportKeyMaterial(ImportAsymmetricKeyKeyMaterialRequest) returns (common.v1.Operation) {
+    option (method_behavior) = METHOD_WITHOUT_GET;
+  }
+
+  // Makes the imported key pair unavailable for cryptographic operations, including GetPublicKey.
+  // Only the same key pair can be restored.
+  // Cryptographic operations admitted before destruction may finish.
+  rpc DestroyImportedKeyMaterial(DestroyAsymmetricKeyImportedKeyMaterialRequest) returns (common.v1.Operation) {
+    option (method_behavior) = METHOD_WITHOUT_GET;
+  }
+
   // Returns the specified asymmetric KMS key by id.
   rpc Get(GetAsymmetricKeyRequest) returns (AsymmetricKey);
 
@@ -35,6 +54,7 @@ service AsymmetricKeyService {
   rpc List(ListAsymmetricKeysRequest) returns (ListAsymmetricKeysResponse);
 
   // Schedules an asymmetric KMS key for deletion.
+  // If an imported key has never held material, KMS deletes it immediately and permanently.
   rpc Delete(DeleteAsymmetricKeyRequest) returns (common.v1.Operation);
 
   // Update deletion delay for an asymmetric KMS key scheduled for deletion.
@@ -133,6 +153,79 @@ message ListAsymmetricKeysResponse {
   // in the next list request. Each subsequent list request will have its own
   // [next_page_token] to continue paging through the results.
   string next_page_token = 2;
+}
+
+// Requests wrapping parameters for an imported asymmetric KMS key.
+message IssueAsymmetricKeyImportParametersRequest {
+  // ID of the asymmetric KMS key that will receive the material.
+  string key_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["kmsasymkey"]
+    }
+  ];
+
+  // Wrapping method. This field is required and has no default.
+  // RSA-4096 keys require RSA_AES_KEY_WRAP_4096_SHA_256.
+  WrappingMethod wrapping_method = 2 [(buf.validate.field) = {
+    enum: {defined_only: true}
+    required: true
+  }];
+}
+
+// Imports the only key pair into an asymmetric KMS key.
+message ImportAsymmetricKeyKeyMaterialRequest {
+  // ID of the imported asymmetric KMS key.
+  string key_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["kmsasymkey"]
+    }
+  ];
+
+  // Token returned by IssueImportParameters for this key.
+  bytes import_token = 2 [
+    (sensitive) = true,
+    (buf.validate.field) = {
+      bytes: {
+        min_len: 1
+        max_len: 8192
+      }
+      required: true
+    }
+  ];
+
+  // Encode the unencrypted PKCS#8 private key material with BER or DER.
+  // Wrap it with the issued public key and wrapping method.
+  // The algorithm must match the key specification.
+  bytes wrapped_key_material = 3 [
+    (sensitive) = true,
+    (buf.validate.field) = {
+      bytes: {
+        min_len: 1
+        max_len: 8192
+      }
+      required: true
+    }
+  ];
+}
+
+message DestroyAsymmetricKeyImportedKeyMaterialRequest {
+  // ID of the imported asymmetric KMS key whose private material becomes unavailable.
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["kmsasymkey"]
+    }
+  ];
+
+  // Required version from the key's metadata.resource_version.
+  // The operation fails with ABORTED if the key's current version differs.
+  // An exact idempotent retry returns the recorded result even if the key's current version has changed.
+  int64 resource_version = 2 [(buf.validate.field) = {
+    int64: {gt: 0}
+    required: true
+  }];
 }
 
 message DeleteAsymmetricKeyRequest {

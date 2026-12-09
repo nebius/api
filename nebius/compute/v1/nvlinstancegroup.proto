@@ -65,4 +65,10 @@ message NVLInstanceGroupStatus {
 
   // Indicates whether there is an ongoing operation with any VM in the InstanceGroup
   bool reconciling = 3;
+
+  // ID of the active nebius.compute.v2 maintenance event with the earliest deadline for this NVLink instance group.
+  // Empty if the group has no active maintenance events.
+  string maintenance_event_id = 11 [(nid) = {
+    resource: ["computemaintenance"]
+  }];
 }

@@ -400,6 +400,11 @@ message JobStatus {
   // Time when the job workload finished.
   google.protobuf.Timestamp finished_at = 23;
 
+  // Exit code of the job container in a terminal job state.
+  // Zero means the container exited successfully.
+  // The field is absent if the service has no recorded exit code.
+  optional int64 exit_code = 25;
+
   // Job state.
   enum State {
     STATE_UNSPECIFIED = 0;

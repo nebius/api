@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package nebius.mk8s.v1;
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/mk8s/v1";
+option java_multiple_files = true;
+option java_outer_classname = "NodeImageVersionProto";
+option java_package = "ai.nebius.pub.mk8s.v1";
+
+// A node image version contains images for supported Kubernetes versions, operating systems, and hardware platforms.
+message NodeImageVersion {
+  // Node image version name.
+  string name = 1;
+
+  // Images available in this node image version.
+  repeated NodeImage images = 2;
+}
+
+message NodeImage {
+  // Compute image ID.
+  string image_id = 1;
+
+  // CPU architecture of the image.
+  string architecture = 2;
+
+  // Operating system of the image.
+  string os = 3;
+
+  // Indicates whether this operating system is the default.
+  bool default_os = 4;
+
+  // Compute hardware platforms compatible with the image.
+  repeated string hardware_platforms = 5;
+
+  // GPU driver preset included in the image.
+  string gpu_drivers_preset = 6;
+
+  // Supported Kubernetes major.minor versions.
+  repeated string kubernetes_versions = 7;
+
+  // Versions of components included in the image.
+  NodeComponentsVersions components_versions = 8;
+}
+
+message NodeComponentsVersions {
+  // Linux kernel version.
+  string linux_kernel = 1;
+
+  // Containerd major.minor version.
+  string containerd = 2;
+
+  // Full NVIDIA GPU driver version.
+  string nvidia_driver = 3;
+
+  // CUDA version.
+  string cuda = 4;
+
+  // NVIDIA Collective Communications Library version.
+  string nccl = 5;
+
+  // NVIDIA DOCA version.
+  string doca = 6;
+
+  // GDRCopy version.
+  string gdrcopy = 7;
+
+  // HPC component version.
+  string hpc = 8;
+}

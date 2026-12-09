@@ -39,6 +39,7 @@
   * [nebius.compute.v1.NVLInstanceGroupService](nebius/compute/v1/nvlinstancegroup_service.proto)
   * [nebius.compute.v1.NodeService](nebius/compute/v1/node_service.proto)
   * [nebius.compute.v1.PlatformService](nebius/compute/v1/platform_service.proto)
+  * [nebius.compute.v2.MaintenanceService](nebius/compute/v2/maintenance_service.proto)
 * cpl.iam.api.nebius.cloud:443
   * [nebius.common.v1.OperationService](nebius/common/v1/operation_service.proto)
   * [nebius.iam.v1.AccessKeyService](nebius/iam/v1/access_key_service.proto)
@@ -47,6 +48,7 @@
   * [nebius.iam.v1.FederatedCredentialsService](nebius/iam/v1/federated_credentials_service.proto)
   * [nebius.iam.v1.FederationCertificateService](nebius/iam/v1/federation_certificate_service.proto)
   * [nebius.iam.v1.FederationService](nebius/iam/v1/federation_service.proto)
+  * [nebius.iam.v1.FederationUserService](nebius/iam/v1/federation_user_service.proto)
   * [nebius.iam.v1.GroupMembershipService](nebius/iam/v1/group_membership_service.proto)
   * [nebius.iam.v1.GroupService](nebius/iam/v1/group_service.proto)
   * [nebius.iam.v1.InvitationService](nebius/iam/v1/invitation_service.proto)
@@ -102,6 +104,7 @@
   * [nebius.common.v1alpha1.OperationService](nebius/common/v1alpha1/operation_service.proto)
   * [nebius.mk8s.v1.ClusterService](nebius/mk8s/v1/cluster_service.proto)
   * [nebius.mk8s.v1.NodeGroupService](nebius/mk8s/v1/node_group_service.proto)
+  * [nebius.mk8s.v1.NodeImageVersionService](nebius/mk8s/v1/node_image_version_service.proto)
   * [nebius.mk8s.v1alpha1.ClusterService](nebius/mk8s/v1alpha1/cluster_service.proto)
   * [nebius.mk8s.v1alpha1.NodeGroupService](nebius/mk8s/v1alpha1/node_group_service.proto)
 * mlflow.msp.api.nebius.cloud:443

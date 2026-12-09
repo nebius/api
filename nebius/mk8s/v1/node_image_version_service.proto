@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package nebius.mk8s.v1;
+
+import "buf/validate/validate.proto";
+import "nebius/annotations.proto";
+import "nebius/mk8s/v1/node_image_version.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/mk8s/v1";
+option java_multiple_files = true;
+option java_outer_classname = "NodeImageVersionServiceProto";
+option java_package = "ai.nebius.pub.mk8s.v1";
+
+// Searches node image versions available to Managed Kubernetes node groups.
+service NodeImageVersionService {
+  option (api_service_name) = "mk8s";
+
+  // Returns node image versions in descending release number order.
+  // All specified filters must match the same image.
+  // Each returned version contains only matching images.
+  // Versions without matching images are excluded.
+  // Without filters, returns all available versions and images.
+  // Set page_size to 1 for the latest matching version.
+  rpc Search(SearchNodeImageVersionsRequest) returns (SearchNodeImageVersionsResponse) {
+    option (method_behavior) = METHOD_PAGINATED;
+  }
+}
+
+message SearchNodeImageVersionsRequest {
+  // Region in which to search for node image versions, for example, "eu-north1".
+  string region = 1 [(buf.validate.field).required = true];
+
+  // Maximum number of node image versions per page. Default: 50. Maximum: 1000.
+  int64 page_size = 2;
+
+  // Use next_page_token from the previous response. Keep the region and filters unchanged between pages.
+  string page_token = 3;
+
+  // Filter by Kubernetes major.minor version, for example, "1.34".
+  string kubernetes_version = 4;
+
+  // Filter by operating system, for example, "ubuntu24.04".
+  string os = 5;
+
+  // Filter by complete GPU driver version components: "580", "580.95", or "580.95.05".
+  // "580" matches the entire branch. "580.95" matches all patch versions in that branch.
+  string gpu_drivers_version = 6 [(buf.validate.field) = {
+    string: {pattern: "^([0-9]+(\\.[0-9]+){0,2})?$"}
+  }];
+
+  // Filter by hardware platform, for example, "gpu-b200-sxm".
+  string platform = 7;
+
+  // Filter by the exact GPU driver preset name, for example, "cuda13.0".
+  string gpu_drivers_preset = 8;
+}
+
+message SearchNodeImageVersionsResponse {
+  // Token for the next page. An empty token indicates the last page.
+  string next_page_token = 1;
+
+  // Node image versions that match the filters.
+  repeated NodeImageVersion items = 2;
+}

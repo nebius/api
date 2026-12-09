@@ -1,0 +1,98 @@
+syntax = "proto3";
+
+package nebius.iam.v1;
+
+import "buf/validate/validate.proto";
+import "nebius/annotations.proto";
+import "nebius/common/v1/operation.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/iam/v1";
+option java_multiple_files = true;
+option java_outer_classname = "FederationUserServiceProto";
+option java_package = "ai.nebius.pub.iam.v1";
+
+// Creates and updates tenant user accounts for users of an identity federation.
+// Use Create to provision users before their first sign-in.
+// Use Update to replace user attributes or activate or deactivate a user.
+// Both methods return an operation with the tenant user account ID in `resource_id`.
+service FederationUserService {
+  option (api_service_name) = "cpl.iam";
+
+  // Creates a user account in the federation's tenant. The federation must be active.
+  // Returns ALREADY_EXISTS if the user already has an account in this tenant.
+  rpc Create(CreateFederationUserRequest) returns (common.v1.Operation);
+
+  // Updates an existing federation user account.
+  // Use the same `federation_id` and `federation_user_account_id` as in Create.
+  rpc Update(UpdateFederationUserRequest) returns (common.v1.Operation);
+}
+
+message CreateFederationUserRequest {
+  // ID of the federation that connects your identity provider to your tenant.
+  string federation_id = 1 [(buf.validate.field).required = true];
+
+  // User ID in the identity provider. For SAML, use the exact NameID value from the SAML assertion.
+  // Maximum length: 255 characters.
+  string federation_user_account_id = 2 [
+    (buf.validate.field) = {
+      string: {max_len: 255}
+      required: true
+    },
+    (sensitive) = true
+  ];
+
+  // Optional user profile attributes.
+  FederationUserAttributes attributes = 3;
+}
+
+message UpdateFederationUserRequest {
+  // ID of the federation that connects your identity provider to your tenant.
+  string federation_id = 1 [(buf.validate.field).required = true];
+
+  // User ID in the identity provider. For SAML, use the exact NameID value from the SAML assertion.
+  // Maximum length: 255 characters.
+  string federation_user_account_id = 2 [
+    (buf.validate.field) = {
+      string: {max_len: 255}
+      required: true
+    },
+    (sensitive) = true
+  ];
+
+  // Replaces the user profile attributes. Omitted fields within `attributes` are cleared.
+  // If omitted, the attributes remain unchanged.
+  FederationUserAttributes attributes = 3;
+
+  // Set to true to activate the user or false to prevent sign-in.
+  // If omitted, the activation state remains unchanged.
+  optional bool active = 4;
+}
+
+// Profile attributes of a federation user.
+message FederationUserAttributes {
+  // Full name for display in the user profile.
+  string name = 1 [(sensitive) = true];
+
+  // Given name for the user profile.
+  string given_name = 2 [(sensitive) = true];
+
+  // Family name for the user profile.
+  string family_name = 3 [(sensitive) = true];
+
+  // Preferred username for display in the user profile.
+  string preferred_username = 4 [(sensitive) = true];
+
+  // Email address. An empty string is allowed.
+  string email = 5 [
+    (buf.validate.field) = {
+      cel: [
+        {
+          id: "string.email"
+          message: "value must be a valid email address"
+          expression: "this == '' || this.isEmail()"
+        }
+      ]
+    },
+    (sensitive) = true
+  ];
+}

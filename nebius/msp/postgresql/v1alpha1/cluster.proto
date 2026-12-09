@@ -82,6 +82,9 @@ message ClusterStatus {
 
   // Connection endpoints of the PostgreSQL cluster.
   Endpoints connection_endpoints = 5;
+
+  // Backup replication status of the PostgreSQL cluster.
+  BackupReplication backup_replication = 6;
 }
 
 message Endpoints {
@@ -96,6 +99,14 @@ message Endpoints {
 
   // Read only endpoint of the PostgreSQL cluster accessible from the internet.
   string public_read_only = 4 [(field_behavior) = OUTPUT_ONLY];
+}
+
+message BackupReplication {
+  // Regions that receive copies of the backups of the cluster now.
+  // If the spec has replication regions, the service replicates the backups to these regions.
+  // If the spec has no replication regions, the service can replicate the backups
+  // to the default regions of the cluster region. The spec does not show the default regions.
+  repeated string regions = 1 [(field_behavior) = OUTPUT_ONLY];
 }
 
 message ConfigSpec {
