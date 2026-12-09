@@ -17,5 +17,6 @@ enum KeyState {
   // Key is scheduled for deletion.
   SCHEDULED_FOR_DELETION = 2;
 
+  // The key has no material. Import material before using the key for cryptographic operations.
   PENDING_IMPORT = 3;
 }

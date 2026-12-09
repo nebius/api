@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package nebius.storage.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/duration.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/storage/v1";
+option java_multiple_files = true;
+option java_outer_classname = "ReadOptimizedProto";
+option java_package = "ai.nebius.pub.storage.v1";
+
+message ReadOptimized {
+  // Configuration for object metadata caching.
+  MetadataCache metadata_cache = 1;
+}
+
+// Metadata caching improves read performance by caching object metadata.
+// This feature weakens consistency guarantees in these cases:
+// 1. Reads can return the previous object version after an overwrite.
+// 2. Reads can succeed after an object is deleted.
+// Use `max_stale_duration` to limit how long these stale reads can continue.
+//
+// Metadata caching can reduce latency for frequent HeadObject requests and small GetObject requests.
+// It can be particularly useful for the ENHANCED_THROUGHPUT storage class.
+message MetadataCache {
+  // Enables object metadata caching.
+  bool enabled = 1;
+
+  message Rule {
+    // Path glob that selects objects for metadata caching.
+    // Example: "cached/directory/*.lancedb" matches .lancedb files in the cached/directory directory.
+    string path = 1 [(buf.validate.field) = {
+      string: {max_len: 512}
+    }];
+  }
+
+  // Rules define which objects are eligible for caching.
+  // If no rules are specified, metadata can be cached for all objects.
+  repeated Rule rules = 2 [(buf.validate.field) = {
+    repeated: {max_items: 10}
+  }];
+
+  // Maximum time that cached metadata can remain stale.
+  // For example, a 10-second duration permits stale metadata for up to 10 seconds after an object changes.
+  // Larger value can increase cache efficiency.
+  // By default value is undefined - it will be selected automatically to maximize the cache efficiency.
+  // It is recommended to not set this value unless you need specific guarantees.
+  google.protobuf.Duration max_stale_duration = 3 [(buf.validate.field) = {
+    duration: {
+      gte: {seconds: 5}
+    }
+  }];
+}

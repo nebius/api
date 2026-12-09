@@ -6,6 +6,7 @@ import "buf/validate/validate.proto";
 import "google/protobuf/timestamp.proto";
 import "nebius/annotations.proto";
 import "nebius/common/v1/metadata.proto";
+import "nebius/kms/v1/key_import.proto";
 import "nebius/kms/v1/key_state.proto";
 
 option go_package = "github.com/nebius/gosdk/proto/nebius/kms/v1";
@@ -55,10 +56,21 @@ message AsymmetricKeySpec {
       required: true
     }
   ];
+
+  // Source of the key material. Defaults to NEBIUS_GENERATED on creation.
+  // Imported keys start in PENDING_IMPORT. After destruction, only the same pair can be restored.
+  // Cannot be updated.
+  KeyMaterialProvisioning key_material_provisioning = 3 [
+    (field_behavior) = IMMUTABLE,
+    (field_behavior) = NON_EMPTY_DEFAULT,
+    (buf.validate.field) = {
+      enum: {defined_only: true}
+    }
+  ];
 }
 
 message AsymmetricKeyStatus {
-  // State (ACTIVE, SCHEDULED_FOR_DELETION).
+  // Current state of the key (ACTIVE, SCHEDULED_FOR_DELETION, or PENDING_IMPORT).
   KeyState state = 1;
 
   // Time when the key was scheduled for deletion.
@@ -66,4 +78,8 @@ message AsymmetricKeyStatus {
 
   // Time when the key will be permanently deleted.
   google.protobuf.Timestamp purge_at = 3;
+
+  // Generated keys report true from creation. Imported keys report true after the first successful import.
+  // The value stays true after material destruction.
+  bool has_ever_had_material = 4;
 }

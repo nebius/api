@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package nebius.compute.v2;
+
+import "buf/validate/validate.proto";
+import "nebius/annotations.proto";
+import "nebius/compute/v2/maintenance_event.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/compute/v2";
+option java_multiple_files = true;
+option java_outer_classname = "MaintenanceServiceProto";
+option java_package = "ai.nebius.pub.compute.v2";
+
+// Manages maintenance events for NVL instance groups through API v2.
+// Use nebius.compute.v1.MaintenanceService for individual instance maintenance.
+// Both APIs use the computemaintenance resource type, but each returns only its own events.
+// API v2 does not create or return individual instance maintenance events.
+service MaintenanceService {
+  option (api_service_name) = "compute";
+
+  // Returns an NVL instance group maintenance event by its v2 event ID.
+  // Returns NOT_FOUND for v1 event IDs. Use nebius.compute.v1.MaintenanceService.Get for those events.
+  rpc Get(GetMaintenanceEventRequest) returns (MaintenanceEvent);
+
+  // Returns the active v2 maintenance event with the earliest deadline for the specified NVL instance group.
+  rpc GetByResource(GetMaintenanceEventByResourceRequest) returns (MaintenanceEvent);
+
+  // Lists v2 NVL instance group maintenance events within the specified parent in the selected region.
+  rpc List(ListMaintenanceEventsRequest) returns (ListMaintenanceEventsResponse) {
+    option (method_behavior) = METHOD_PAGINATED;
+  }
+
+  // Lists unfinished v2 NVL instance group maintenance events within the specified parent.
+  rpc ListActive(ListMaintenanceEventsRequest) returns (ListMaintenanceEventsResponse) {
+    option (method_behavior) = METHOD_PAGINATED;
+  }
+
+  // Lists v2 maintenance events for the specified NVL instance group.
+  rpc ListByResource(ListMaintenanceEventsByResourceRequest) returns (ListMaintenanceEventsResponse) {
+    option (method_behavior) = METHOD_PAGINATED;
+  }
+
+  // Lists all active v2 maintenance events for the specified NVL instance group.
+  rpc ListActiveByResource(ListActiveByResourceRequest) returns (ListMaintenancesResponse);
+}
+
+message GetMaintenanceEventRequest {
+  string id = 1 [
+    (nid) = {
+      resource: ["computemaintenance"]
+    },
+    (buf.validate.field).required = true
+  ];
+}
+
+message GetMaintenanceEventByResourceRequest {
+  // ID of the NVL instance group.
+  string resource_id = 1 [
+    (nid) = {
+      resource: ["computenvlinstancegroup"]
+    },
+    (buf.validate.field).required = true
+  ];
+}
+
+message ListMaintenanceEventsRequest {
+  // Parent ID of maintenance events.
+  string parent_id = 1 [(nid) = {
+    resource: ["project"]
+  }];
+
+  int64 page_size = 3;
+
+  string page_token = 4;
+}
+
+message ListMaintenanceEventsResponse {
+  repeated MaintenanceEvent items = 1;
+
+  string next_page_token = 2;
+}
+
+// All active maintenance events for one NVL instance group or datacenter rack.
+message ListMaintenancesResponse {
+  repeated MaintenanceEvent items = 1;
+}
+
+message ListActiveByResourceRequest {
+  // ID of the NVL instance group.
+  string resource_id = 1 [
+    (nid) = {
+      resource: ["computenvlinstancegroup"]
+    },
+    (buf.validate.field).required = true
+  ];
+}
+
+message ListMaintenanceEventsByResourceRequest {
+  // ID of the NVL instance group.
+  string resource_id = 1 [
+    (nid) = {
+      resource: ["computenvlinstancegroup"]
+    },
+    (buf.validate.field).required = true
+  ];
+
+  int64 page_size = 3;
+
+  string page_token = 4;
+}

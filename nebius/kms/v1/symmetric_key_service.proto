@@ -7,6 +7,7 @@ import "google/protobuf/duration.proto";
 import "nebius/annotations.proto";
 import "nebius/common/v1/metadata.proto";
 import "nebius/common/v1/operation.proto";
+import "nebius/kms/v1/key_import.proto";
 import "nebius/kms/v1/symmetric_key.proto";
 
 option go_package = "github.com/nebius/gosdk/proto/nebius/kms/v1";
@@ -27,7 +28,26 @@ service SymmetricKeyService {
 
   // Rotates the specified key: creates a new key version and makes it the primary version.
   // The old version remains available for decryption of ciphertext encrypted with it.
+  // Use ImportKeyMaterial to rotate an imported key.
   rpc Rotate(RotateSymmetricKeyRequest) returns (common.v1.Operation);
+
+  // Issues fresh wrapping parameters for an imported symmetric key.
+  // Every call creates a new parameter set, even with the same X-Idempotency-Key.
+  rpc IssueImportParameters(IssueSymmetricKeyImportParametersRequest) returns (IssueImportParametersResponse);
+
+  // Imports or restores wrapped AES-256 material and makes it primary.
+  // Other available material remains usable for decryption. Returns a completed Operation.
+  // Exact retries with the same X-Idempotency-Key return the original Operation.
+  rpc ImportKeyMaterial(ImportSymmetricKeyKeyMaterialRequest) returns (common.v1.Operation) {
+    option (method_behavior) = METHOD_WITHOUT_GET;
+  }
+
+  // Makes all imported material unavailable for cryptographic operations.
+  // Reimport each original material to restore access to the ciphertext it protects.
+  // Cryptographic operations admitted before destruction may finish.
+  rpc DestroyImportedKeyMaterial(DestroySymmetricKeyImportedKeyMaterialRequest) returns (common.v1.Operation) {
+    option (method_behavior) = METHOD_WITHOUT_GET;
+  }
 
   // Returns the specified symmetric KMS key by id.
   rpc Get(GetSymmetricKeyRequest) returns (SymmetricKey);
@@ -39,6 +59,7 @@ service SymmetricKeyService {
   rpc List(ListSymmetricKeysRequest) returns (ListSymmetricKeysResponse);
 
   // Schedules a symmetric KMS key for deletion.
+  // If an imported key has never held material, KMS deletes it immediately and permanently.
   rpc Delete(DeleteSymmetricKeyRequest) returns (common.v1.Operation);
 
   // Update deletion delay for a symmetric KMS key scheduled for deletion.
@@ -144,6 +165,76 @@ message RotateSymmetricKeyRequest {
       resource: ["kmssymkey"]
     }
   ];
+}
+
+// Requests wrapping parameters for an imported symmetric KMS key.
+message IssueSymmetricKeyImportParametersRequest {
+  // ID of the symmetric KMS key that will receive the material.
+  string key_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["kmssymkey"]
+    }
+  ];
+
+  // Wrapping method. This field is required and has no default.
+  WrappingMethod wrapping_method = 2 [(buf.validate.field) = {
+    enum: {defined_only: true}
+    required: true
+  }];
+}
+
+// Imports or restores primary material in a symmetric KMS key.
+message ImportSymmetricKeyKeyMaterialRequest {
+  // ID of the imported symmetric KMS key.
+  string key_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["kmssymkey"]
+    }
+  ];
+
+  // Token returned by IssueImportParameters for this key.
+  bytes import_token = 2 [
+    (sensitive) = true,
+    (buf.validate.field) = {
+      bytes: {
+        min_len: 1
+        max_len: 8192
+      }
+      required: true
+    }
+  ];
+
+  // 32 raw AES-256 bytes wrapped with the issued public key and wrapping method.
+  bytes wrapped_key_material = 3 [
+    (sensitive) = true,
+    (buf.validate.field) = {
+      bytes: {
+        min_len: 1
+        max_len: 8192
+      }
+      required: true
+    }
+  ];
+}
+
+message DestroySymmetricKeyImportedKeyMaterialRequest {
+  // ID of the imported symmetric KMS key whose material becomes unavailable.
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["kmssymkey"]
+    }
+  ];
+
+  // Required version from the key's metadata.resource_version.
+  // The operation fails with ABORTED if the key's current version differs.
+  // An exact idempotent retry returns the recorded result even if the key's current version has changed.
+  int64 resource_version = 2 [(buf.validate.field) = {
+    int64: {gt: 0}
+    required: true
+  }];
 }
 
 message DeleteSymmetricKeyRequest {
