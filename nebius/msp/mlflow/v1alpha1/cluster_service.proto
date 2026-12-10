@@ -25,6 +25,9 @@ service ClusterService {
   // Lists clusters.
   rpc List(ListClustersRequest) returns (ListClustersResponse);
 
+  // Lists clusters within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedClustersRequest) returns (ListClustersResponse);
+
   // Creates a cluster.
   rpc Create(CreateClusterRequest) returns (common.v1alpha1.Operation);
 
@@ -54,6 +57,11 @@ message GetClusterByNameRequest {
 
   // Name of the cluster.
   string name = 2 [(buf.validate.field).required = true];
+
+  // Region in which to search for the resource, such as `eu-north1` or
+  // `us-central1`.
+  // If omitted, the project's region is used.
+  string region = 3;
 }
 
 message ListClustersRequest {
@@ -64,6 +72,21 @@ message ListClustersRequest {
   int64 page_size = 2;
 
   // Token for pagination, allowing the retrieval of the next set of results.
+  string page_token = 3;
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the project's region is used.
+  string region = 4;
+}
+
+message ListAggregatedClustersRequest {
+  // ID of the IAM container whose regions to list.
+  string parent_id = 1 [(buf.validate.field).required = true];
+
+  // Maximum number of clusters to return in the response.
+  int64 page_size = 2;
+
+  // Token for the next page of aggregated results.
   string page_token = 3;
 }
 

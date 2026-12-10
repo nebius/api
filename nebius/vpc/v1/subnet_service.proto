@@ -63,6 +63,10 @@ message GetSubnetByNameRequest {
 
   // Name of the subnet.
   string name = 2 [(buf.validate.field).required = true];
+
+  // Region in which to search for the resource, such as `eu-north1` or
+  // `us-central1`.
+  string region = 3;
 }
 
 message ListSubnetsRequest {
@@ -79,6 +83,9 @@ message ListSubnetsRequest {
 
   // Token to retrieve the next page of subnets.
   string page_token = 3;
+
+  // Region in which to list subnets, such as `eu-north1` or `us-central1`.
+  string region = 4;
 }
 
 message ListAggregatedSubnetsRequest {

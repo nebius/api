@@ -31,6 +31,9 @@ service ImageService {
   // Lists all images within the specified parent.
   rpc List(ListImagesRequest) returns (ListImagesResponse);
 
+  // Lists images within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedImagesRequest) returns (ListImagesResponse);
+
   // Creates a new image resource.
   rpc Create(CreateImageRequest) returns (common.v1.Operation);
 
@@ -88,6 +91,20 @@ message ListImagesRequest {
       description: "it is not implemented, filtering could be done on client side"
     }
   ];
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the default resource region is used.
+  string region = 5;
+}
+
+message ListAggregatedImagesRequest {
+  string parent_id = 1 [(nid) = {
+    resource: ["project"]
+  }];
+
+  int64 page_size = 2;
+
+  string page_token = 3;
 }
 
 message CreateImageRequest {

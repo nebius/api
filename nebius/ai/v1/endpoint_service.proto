@@ -35,6 +35,9 @@ service EndpointService {
   // Lists endpoints.
   rpc List(ListEndpointsRequest) returns (ListEndpointsResponse);
 
+  // Lists endpoints across the project's available regions.
+  rpc ListAggregated(ListAggregatedEndpointsRequest) returns (ListEndpointsResponse);
+
   // Creates an endpoint.
   rpc Create(CreateEndpointRequest) returns (common.v1.Operation);
 
@@ -82,9 +85,36 @@ message GetEndpointByNameRequest {
   ];
 
   string name = 2 [(buf.validate.field).required = true];
+
+  // Region in which to search for the resource, such as `eu-north1` or `us-central1`.
+  // If omitted, the project's region is used.
+  string region = 3;
 }
 
 message ListEndpointsRequest {
+  string parent_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["project"]
+    }
+  ];
+
+  int64 page_size = 2;
+
+  string page_token = 3;
+
+  // Region in which to list endpoints, such as `eu-north1` or `us-central1`.
+  // If omitted, the project's region is used.
+  string region = 4;
+
+  // Filters results by exact, case-sensitive metadata.name equality. For example: metadata.name = "training".
+  // The name is a JSON string. Escape double quotes and backslashes with a backslash. Other expressions are invalid.
+  // Results can contain multiple resources with the same name.
+  // Keep the filter unchanged across pages.
+  string filter = 5;
+}
+
+message ListAggregatedEndpointsRequest {
   string parent_id = 1 [
     (buf.validate.field).required = true,
     (nid) = {
@@ -100,7 +130,7 @@ message ListEndpointsRequest {
   // The name is a JSON string. Escape double quotes and backslashes with a backslash. Other expressions are invalid.
   // Results can contain multiple resources with the same name.
   // Keep the filter unchanged across pages.
-  string filter = 5;
+  string filter = 4;
 }
 
 message CreateEndpointRequest {

@@ -135,6 +135,29 @@ message ListZonesRequest {
   // - If not specified or empty, the first page of results will be returned
   // - If specified, the next page of results (as identified by the token) will be returned
   string page_token = 3;
+
+  // Region in which to list DNS zones, such as `eu-north1` or `us-central1`.
+  string region = 4;
+}
+
+// Request to aggregated list DNS zones in the specified parent IAM container
+message ListAggregatedZonesRequest {
+  // Parent IAM container ID
+  string parent_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["project"]
+    }
+  ];
+
+  // Page size
+  // If not specified or set to `0`, a default page size of `100` will be used
+  int64 page_size = 2;
+
+  // An opaque listing continuation token
+  // - If not specified or empty, the first page of results will be returned
+  // - If specified, the next page of results (as identified by the token) will be returned
+  string page_token = 3;
 }
 
 // Response with a single page of DNS zone listing results

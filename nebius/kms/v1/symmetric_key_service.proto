@@ -58,6 +58,9 @@ service SymmetricKeyService {
   // Lists symmetric KMS keys within the specified parent.
   rpc List(ListSymmetricKeysRequest) returns (ListSymmetricKeysResponse);
 
+  // Lists symmetric KMS keys within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedSymmetricKeysRequest) returns (ListSymmetricKeysResponse);
+
   // Schedules a symmetric KMS key for deletion.
   // If an imported key has never held material, KMS deletes it immediately and permanently.
   rpc Delete(DeleteSymmetricKeyRequest) returns (common.v1.Operation);
@@ -120,9 +123,39 @@ message GetSymmetricKeyByNameRequest {
   ];
 
   string name = 2 [(buf.validate.field).required = true];
+
+  // Region in which to search for the symmetric KMS key, such as `eu-north1` or
+  // `us-central1`.
+  string region = 3;
 }
 
 message ListSymmetricKeysRequest {
+  string parent_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["project"]
+    }
+  ];
+
+  // The maximum number of results per page to return. If the number of available
+  // results is larger than [page_size], the service returns a [ListSymmetricKeysResponse.next_page_token]
+  // that can be used to get the next page of results in subsequent list requests.
+  // Default value: 100.
+  int64 page_size = 2;
+
+  // Page token. To get the next page of results, set [page_token] to the
+  // [ListSymmetricKeysResponse.next_page_token] returned by a previous list request.
+  string page_token = 3;
+
+  // By default, List operation doesn't include resources that are scheduled for deletion.
+  // If show_scheduled_for_deletion = true, the listing includes resources that are scheduled for deletion.
+  bool show_scheduled_for_deletion = 4;
+
+  // Region in which to list symmetric keys, such as `eu-north1` or `us-central1`.
+  string region = 5;
+}
+
+message ListAggregatedSymmetricKeysRequest {
   string parent_id = 1 [
     (buf.validate.field).required = true,
     (nid) = {

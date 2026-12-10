@@ -24,6 +24,9 @@ service TunnelService {
   // Lists all tunnels within a parent.
   rpc List(ListTunnelRequest) returns (ListTunnelsResponse);
 
+  // Lists tunnels within a parent across available regions.
+  rpc ListAggregated(ListAggregatedTunnelsRequest) returns (ListTunnelsResponse);
+
   // Creates a new tunnel.
   rpc Create(CreateTunnelRequest) returns (common.v1.Operation);
 
@@ -47,6 +50,29 @@ message GetTunnelRequest {
 
 // Request to list tunnels within a parent resource.
 message ListTunnelRequest {
+  // Identifier of the parent resource.
+  string parent_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["project"]
+    }
+  ];
+
+  // Maximum number of items to return per page.
+  int64 page_size = 2;
+
+  // Token for retrieving the next page of results.
+  string page_token = 3;
+
+  // Filter expression for narrowing results.
+  string filter = 4;
+
+  // The region to which the API routes the request.
+  string region = 5;
+}
+
+// Request to list tunnels within a parent across all its regions.
+message ListAggregatedTunnelsRequest {
   // Identifier of the parent resource.
   string parent_id = 1 [
     (buf.validate.field).required = true,

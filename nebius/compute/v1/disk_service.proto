@@ -26,6 +26,9 @@ service DiskService {
   // Lists all disks within the specified parent.
   rpc List(ListDisksRequest) returns (ListDisksResponse);
 
+  // Lists disks within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedDisksRequest) returns (ListDisksResponse);
+
   // Creates a new disk with the specified configuration.
   // For details, see https://docs.nebius.com/compute/storage/manage
   rpc Create(CreateDiskRequest) returns (common.v1.Operation);
@@ -70,6 +73,20 @@ message ListDisksRequest {
       description: "it is not implemented, filtering could be done on client side"
     }
   ];
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the default resource region is used.
+  string region = 5;
+}
+
+message ListAggregatedDisksRequest {
+  string parent_id = 1 [(nid) = {
+    resource: ["project"]
+  }];
+
+  int64 page_size = 2;
+
+  string page_token = 3;
 }
 
 message CreateDiskRequest {

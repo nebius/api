@@ -26,6 +26,10 @@ service LogExportService {
   // Lists export operations within the specified parent.
   rpc ListExports(ListExportsRequest) returns (ListExportsResponse);
 
+  // Lists export operations within the specified parent across available regions.
+  // The newest operations come first.
+  rpc ListExportsAggregated(ListExportsAggregatedRequest) returns (ListExportsResponse);
+
   // Cancel an in-progress export operation by its ID. Has no effect on exports that have already finished or failed.
   rpc CancelExportLogs(CancelExportLogsRequest) returns (google.protobuf.Empty);
 }
@@ -37,6 +41,9 @@ message ExportLogsRequest {
   // Project ID whose logs are exported. Also used as the default owner of the destination bucket when the bucket is
   // resolved by name and `--bucket-parent-id` is not set.
   string parent_id = 2 [(buf.validate.field).required = true];
+
+  // Region whose logs are exported, for example `eu-north1`. The default is the region of the project.
+  string region = 3;
 }
 
 message CancelExportLogsRequest {
@@ -61,6 +68,20 @@ message ListExportsRequest {
 
   // Sort order for the returned export operations by creation time (ascending or descending).
   OrderBy order_by = 4;
+
+  // The region in which to list log exports.
+  string region = 5;
+}
+
+message ListExportsAggregatedRequest {
+  // Project ID whose export operations are listed.
+  string parent_id = 1 [(buf.validate.field).required = true];
+
+  // Listing continuation token. Pass an empty string to start listing from the first page.
+  string page_token = 2;
+
+  // Maximum number of export operations to return in a single response page.
+  int64 page_size = 3;
 }
 
 message ListExportsResponse {

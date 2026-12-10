@@ -35,6 +35,9 @@ service DevlabService {
   // Lists Devlabs.
   rpc List(ListDevlabsRequest) returns (ListDevlabsResponse);
 
+  // Lists Devlabs across the project's available regions.
+  rpc ListAggregated(ListAggregatedDevlabsRequest) returns (ListDevlabsResponse);
+
   // Creates a Devlab.
   rpc Create(CreateDevlabRequest) returns (common.v1.Operation);
 
@@ -92,11 +95,38 @@ message ListDevlabsRequest {
   // Keep parent_id unchanged when you request the next page.
   string page_token = 3;
 
+  // Region in which to list Devlabs, such as `eu-north1` or `us-central1`.
+  // If omitted, the project's region is used.
+  string region = 4;
+
   // Filters results by exact, case-sensitive metadata.name equality. For example: metadata.name = "training".
   // The name is a JSON string. Escape double quotes and backslashes with a backslash. Other expressions are invalid.
   // Results can contain multiple resources with the same name.
   // Keep the filter unchanged across pages.
   string filter = 5;
+}
+
+// A request to list Devlabs across a project's available regions.
+message ListAggregatedDevlabsRequest {
+  // The ID of the project that contains the Devlabs.
+  string parent_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["project"]
+    }
+  ];
+
+  // The maximum number of Devlabs to return.
+  int64 page_size = 2;
+
+  // The next_page_token from the previous response. Use an empty string for the first page.
+  string page_token = 3;
+
+  // Filters results by exact, case-sensitive metadata.name equality. For example: metadata.name = "training".
+  // The name is a JSON string. Escape double quotes and backslashes with a backslash. Other expressions are invalid.
+  // Results can contain multiple resources with the same name.
+  // Keep the filter unchanged across pages.
+  string filter = 4;
 }
 
 // A request to create a Devlab.

@@ -32,6 +32,9 @@ service ClusterService {
   // Lists PostgreSQL clusters within the specified parent.
   rpc List(ListClustersRequest) returns (ListClustersResponse);
 
+  // Lists PostgreSQL clusters within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedClustersRequest) returns (ListClustersResponse);
+
   // Creates a PostgreSQL cluster in the specified folder.
   rpc Create(CreateClusterRequest) returns (common.v1alpha1.Operation);
 
@@ -88,6 +91,25 @@ message ListClustersRequest {
   int64 page_size = 2;
 
   // Token for pagination, allowing the retrieval of the next set of results.
+  string page_token = 3;
+
+  // Region in which to list clusters, such as `eu-north1` or `us-central1`.
+  string region = 4;
+}
+
+message ListAggregatedClustersRequest {
+  // ID of the IAM container whose regions to list.
+  string parent_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["project"]
+    }
+  ];
+
+  // Maximum number of clusters to return in the response.
+  int64 page_size = 2;
+
+  // Token for the next page of aggregated results.
   string page_token = 3;
 }
 
