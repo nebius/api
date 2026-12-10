@@ -68,6 +68,9 @@ message GetNetworkByNameRequest {
 
   // Name of the network.
   string name = 2 [(buf.validate.field).required = true];
+
+  // Region in which to search for the resource, such as `eu-north1` or `us-central1`.
+  string region = 3;
 }
 
 message GetDefaultNetworkRequest {
@@ -78,6 +81,10 @@ message GetDefaultNetworkRequest {
       resource: ["project"]
     }
   ];
+
+  // Region in which to search for the resource, such as `eu-north1` or
+  // `us-central1`.
+  string region = 2;
 }
 
 message GetDefaultNetworkResponse {
@@ -100,6 +107,9 @@ message ListNetworksRequest {
 
   // Token to retrieve the next page of networks.
   string page_token = 3;
+
+  // Region in which to list networks, such as `eu-north1` or `us-central1`.
+  string region = 4;
 }
 
 message ListAggregatedNetworksRequest {

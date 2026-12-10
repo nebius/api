@@ -24,8 +24,15 @@ service BucketService {
 
   rpc List(ListBucketsRequest) returns (ListBucketsResponse);
 
+  // Lists buckets within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedBucketsRequest) returns (ListBucketsResponse);
+
   // ListWithFilter lists only buckets with specified filters (e.g. bucket_type and filesystem_id).
   rpc ListWithFilter(ListBucketsWithFilterRequest) returns (ListBucketsWithFilterResponse);
+
+  // Lists buckets within the specified parent across available regions.
+  // Applies the specified filters.
+  rpc ListWithFilterAggregated(ListBucketsWithFilterAggregatedRequest) returns (ListBucketsWithFilterResponse);
 
   rpc Create(CreateBucketRequest) returns (common.v1.Operation);
 
@@ -57,6 +64,10 @@ message GetBucketByNameRequest {
   }];
 
   string name = 2 [(buf.validate.field).required = true];
+
+  // Region in which to search for the bucket, such as `eu-north1` or `us-central1`.
+  // If omitted, the default resource region is used.
+  string region = 4;
 }
 
 message CreateBucketRequest {
@@ -135,6 +146,29 @@ message ListBucketsRequest {
 
   // A filter to narrow down the results based on specific criteria.
   string filter = 4;
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the default resource region is used.
+  string region = 6;
+}
+
+message ListAggregatedBucketsRequest {
+  // Represents the container ID.
+  string parent_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["project"]
+    }
+  ];
+
+  // Specifies the maximum number of items to return in the response.
+  int64 page_size = 2;
+
+  // Token for pagination, allowing the retrieval of the next set of results.
+  string page_token = 3;
+
+  // Filters the buckets by the specified criteria.
+  string filter = 4;
 }
 
 message ListBucketsResponse {
@@ -172,6 +206,29 @@ message ListBucketsWithFilterRequest {
 
   // Additional filters for buckets.
   Filters filters = 4;
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the default resource region is used.
+  string region = 5;
+}
+
+message ListBucketsWithFilterAggregatedRequest {
+  // Represents the container ID.
+  string parent_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["project"]
+    }
+  ];
+
+  // Specifies the maximum number of items to return in the response.
+  int64 page_size = 2;
+
+  // Token for pagination, allowing the retrieval of the next set of results.
+  string page_token = 3;
+
+  // Filters the buckets by type and filesystem.
+  ListBucketsWithFilterRequest.Filters filters = 4;
 }
 
 message ListBucketsWithFilterResponse {

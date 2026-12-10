@@ -56,6 +56,8 @@ message ListK8sReleasesRequest {
       resource: ["mk8scluster"]
     }
   ];
+
+  string region = 6;
 }
 
 message CreateK8sReleaseRequest {

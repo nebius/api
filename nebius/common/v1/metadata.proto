@@ -40,10 +40,19 @@ message ResourceMetadata {
 
   // Labels associated with the resource.
   map<string, string> labels = 7;
+
+  // Resource region, such as `eu-north1` or `us-central1`.
+  // Applicable when `parent_id` is a project ID.
+  // If omitted, the project's default region is used.
+  string region = 9 [
+    (field_behavior) = IMMUTABLE,
+    (field_behavior) = NON_EMPTY_DEFAULT
+  ];
 }
 
 // This message is used as the request for the `GetByName` method in services supporting uniqueness
-// of `ResourceMetadata.name` within tuple (scope) <resource_type, `parent_id`>.
+// of `ResourceMetadata.name` within tuple (scope) <resource_type, `parent_id`, 'region'>.
+// `region` is applicable when `parent_id` is a project ID.
 message GetByNameRequest {
   string parent_id = 1 [(buf.validate.field).required = true];
 
@@ -51,4 +60,9 @@ message GetByNameRequest {
     string: {max_bytes: 1024}
     required: true
   }];
+
+  // Region in which to search for the resource, such as `eu-north1` or `us-central1`.
+  // Applicable when `parent_id` is a project ID.
+  // If omitted, the project's region is used.
+  string region = 3;
 }

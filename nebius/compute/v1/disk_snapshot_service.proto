@@ -25,6 +25,9 @@ service DiskSnapshotService {
   // Lists all snapshots within the specified parent.
   rpc List(ListDiskSnapshotsRequest) returns (ListDiskSnapshotsResponse);
 
+  // Lists disk snapshots within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedDiskSnapshotsRequest) returns (ListDiskSnapshotsResponse);
+
   // Lists all snapshots with a specific source disk.
   rpc ListByDisk(ListDiskSnapshotsByDiskRequest) returns (ListDiskSnapshotsByDiskResponse);
 
@@ -45,6 +48,24 @@ message GetDiskSnapshotRequest {
 }
 
 message ListDiskSnapshotsRequest {
+  // Identifier of the parent resource
+  string parent_id = 1 [(nid) = {
+    resource: [
+      "tenant",
+      "project"
+    ]
+  }];
+
+  int64 page_size = 2;
+
+  string page_token = 3;
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the default resource region is used.
+  string region = 4;
+}
+
+message ListAggregatedDiskSnapshotsRequest {
   // Identifier of the parent resource
   string parent_id = 1 [(nid) = {
     resource: [

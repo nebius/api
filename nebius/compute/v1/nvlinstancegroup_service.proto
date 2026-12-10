@@ -28,6 +28,9 @@ service NVLInstanceGroupService {
   // Lists all NVL InstanceGroups within the specified parent.
   rpc List(ListNVLInstanceGroupsRequest) returns (ListNVLInstanceGroupsResponse);
 
+  // Lists all NVL InstanceGroups within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedNVLInstanceGroupsRequest) returns (ListNVLInstanceGroupsResponse);
+
   // Update modifies the specified NVL InstanceGroup by its ID.
   rpc Update(UpdateNVLInstanceGroupRequest) returns (common.v1.Operation);
 
@@ -58,6 +61,21 @@ message GetNVLInstanceGroupRequest {
 }
 
 message ListNVLInstanceGroupsRequest {
+  // Identifier of the parent project for the NVL InstanceGroup.
+  string parent_id = 1 [(nid) = {
+    resource: ["project"]
+  }];
+
+  int64 page_size = 2;
+
+  string page_token = 3;
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the default resource region is used.
+  string region = 4;
+}
+
+message ListAggregatedNVLInstanceGroupsRequest {
   // Identifier of the parent project for the NVL InstanceGroup.
   string parent_id = 1 [(nid) = {
     resource: ["project"]

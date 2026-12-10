@@ -26,6 +26,9 @@ service ZoneService {
   // Lists DNS zones within the specified parent.
   rpc List(ListZonesRequest) returns (ListZonesResponse);
 
+  // Lists DNS zones within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedZonesRequest) returns (ListZonesResponse);
+
   // Lists DNS zones in the specified virtual network
   rpc ListByNetwork(ListZonesByNetworkRequest) returns (ListZonesResponse) {
     option (method_behavior) = METHOD_PAGINATED;

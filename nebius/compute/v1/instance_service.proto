@@ -32,6 +32,9 @@ service InstanceService {
   // Lists all VM instances within the specified parent.
   rpc List(ListInstancesRequest) returns (ListInstancesResponse);
 
+  // Lists all VM instances within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedInstancesRequest) returns (ListInstancesResponse);
+
   // Lists all VM instances that belong to the specified NVL instance group.
   rpc ListInstancesByNVLInstanceGroup(ListInstancesByNVLInstanceGroupRequest) returns (ListInstancesResponse);
 
@@ -70,6 +73,20 @@ message GetInstanceRequest {
 }
 
 message ListInstancesRequest {
+  string parent_id = 1 [(nid) = {
+    resource: ["project"]
+  }];
+
+  int64 page_size = 2;
+
+  string page_token = 3;
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the default resource region is used.
+  string region = 4;
+}
+
+message ListAggregatedInstancesRequest {
   string parent_id = 1 [(nid) = {
     resource: ["project"]
   }];

@@ -26,6 +26,9 @@ service ClusterService {
   // Lists all mk8s clusters within the specified parent.
   rpc List(ListClustersRequest) returns (ListClustersResponse);
 
+  // Lists all mk8s clusters within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedClustersRequest) returns (ListClustersResponse);
+
   // Creates a new mk8s cluster.
   rpc Create(CreateClusterRequest) returns (common.v1.Operation);
 
@@ -92,6 +95,23 @@ message ListClustersRequest {
       resource: ["project"]
     }
   ];
+
+  // Specifies the maximum number of items to return in the response.
+  int64 page_size = 2;
+
+  // Token for pagination, allowing the retrieval of the next set of results.
+  string page_token = 3;
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the project's region is used.
+  string region = 4;
+}
+
+message ListAggregatedClustersRequest {
+  // ID of the IAM container we are listing the resources in.
+  string parent_id = 1 [(nid) = {
+    resource: ["project"]
+  }];
 
   // Specifies the maximum number of items to return in the response.
   int64 page_size = 2;

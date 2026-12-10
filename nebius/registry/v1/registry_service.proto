@@ -23,6 +23,9 @@ service RegistryService {
 
   rpc List(ListRegistriesRequest) returns (ListRegistriesResponse);
 
+  // Lists registries within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedRegistriesRequest) returns (ListRegistriesResponse);
+
   rpc Create(CreateRegistryRequest) returns (common.v1.Operation);
 
   rpc Update(UpdateRegistryRequest) returns (common.v1.Operation);
@@ -40,6 +43,22 @@ message GetRegistryRequest {
 }
 
 message ListRegistriesRequest {
+  string parent_id = 1 [(nid) = {
+    resource: ["project"]
+  }];
+
+  int64 page_size = 2;
+
+  string page_token = 3;
+
+  string filter = 4;
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the default resource region is used.
+  string region = 5;
+}
+
+message ListAggregatedRegistriesRequest {
   string parent_id = 1 [(nid) = {
     resource: ["project"]
   }];

@@ -18,6 +18,9 @@ service MaintenanceService {
 
   // Lists all unfinished maintenance events within the specified parent.
   rpc ListActive(ListMaintenanceEventsRequest) returns (ListMaintenanceEventsResponse);
+
+  // Lists unfinished maintenance events within the specified parent across available regions.
+  rpc ListActiveAggregated(ListActiveAggregatedMaintenanceEventsRequest) returns (ListMaintenanceEventsResponse);
 }
 
 message GetMaintenanceEventByInstanceRequest {
@@ -27,6 +30,21 @@ message GetMaintenanceEventByInstanceRequest {
 }
 
 message ListMaintenanceEventsRequest {
+  // Parent ID of maintenance events.
+  string parent_id = 1 [(nid) = {
+    resource: ["project"]
+  }];
+
+  int64 page_size = 3;
+
+  string page_token = 4;
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the default resource region is used.
+  string region = 5;
+}
+
+message ListActiveAggregatedMaintenanceEventsRequest {
   // Parent ID of maintenance events.
   string parent_id = 1 [(nid) = {
     resource: ["project"]

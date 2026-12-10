@@ -20,9 +20,30 @@ service PlatformService {
 
   // Lists all compute platforms within the specified parent.
   rpc List(ListPlatformsRequest) returns (ListPlatformsResponse);
+
+  // Lists compute platforms within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedPlatformsRequest) returns (ListPlatformsResponse);
 }
 
 message ListPlatformsRequest {
+  int64 page_size = 1;
+
+  string page_token = 2;
+
+  // ID of the parent project for the platform request.
+  string parent_id = 3 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["project"]
+    }
+  ];
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the default resource region is used.
+  string region = 4;
+}
+
+message ListAggregatedPlatformsRequest {
   int64 page_size = 1;
 
   string page_token = 2;

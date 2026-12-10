@@ -23,6 +23,9 @@ service BackupService {
   // Retrieves the list of PostgreSQL Cluster backups by project.
   rpc List(ListBackupsRequest) returns (ListBackupsResponse);
 
+  // Lists backups across the project's available regions.
+  rpc ListAggregated(ListAggregatedBackupsRequest) returns (ListBackupsResponse);
+
   // Retrieves the list of PostgreSQL Cluster backups by cluster.
   rpc ListByCluster(ListBackupsByClusterRequest) returns (ListBackupsResponse) {
     option (method_behavior) = METHOD_PAGINATED;
@@ -63,6 +66,27 @@ message ListBackupsRequest {
   }];
 
   // Token from the previous response. Keep the project and region unchanged when continuing.
+  string page_token = 3;
+
+  // Region in which to list backups, such as `eu-north1` or `us-central1`.
+  string region = 4;
+}
+
+message ListAggregatedBackupsRequest {
+  // ID of the IAM container whose backups to list.
+  string parent_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["project"]
+    }
+  ];
+
+  // Maximum number of backups to return in the response.
+  int64 page_size = 2 [(buf.validate.field) = {
+    int64: {gte: 0}
+  }];
+
+  // Token for the next page of aggregated results.
   string page_token = 3;
 }
 

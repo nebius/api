@@ -26,6 +26,9 @@ service GpuClusterService {
   // Lists GPU clusters within the specified parent.
   rpc List(ListGpuClustersRequest) returns (ListGpuClustersResponse);
 
+  // Lists GPU clusters within the specified parent across available regions.
+  rpc ListAggregated(ListAggregatedGpuClustersRequest) returns (ListGpuClustersResponse);
+
   // Creates a new GPU Cluster.
   // For details, see https://docs.nebius.com/compute/clusters/gpu#create-cluster
   rpc Create(CreateGpuClusterRequest) returns (common.v1.Operation);
@@ -69,6 +72,20 @@ message ListGpuClustersRequest {
       description: "it is not implemented, filtering could be done on client side"
     }
   ];
+
+  // Region in which to list resources, such as `eu-north1` or `us-central1`.
+  // If omitted, the default resource region is used.
+  string region = 5;
+}
+
+message ListAggregatedGpuClustersRequest {
+  string parent_id = 1 [(nid) = {
+    resource: ["project"]
+  }];
+
+  int64 page_size = 2;
+
+  string page_token = 3;
 }
 
 message CreateGpuClusterRequest {
