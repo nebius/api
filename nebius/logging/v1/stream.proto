@@ -50,10 +50,10 @@ message StreamStatus {
 
   State state = 1;
 
-  // last error message when state = ERROR
+  // last error message when state = ERROR. A stream disabled in state = ERROR keeps it.
   string last_error_message = 2;
 
-  // time the stream entered state = ERROR; unset in other states
+  // time the stream entered state = ERROR. A stream disabled in state = ERROR keeps it. Unset in other states.
   google.protobuf.Timestamp error_since = 4;
 
   // ID of the destination Object Storage bucket. The service resolves it from `spec.sink.object_storage` on create.
