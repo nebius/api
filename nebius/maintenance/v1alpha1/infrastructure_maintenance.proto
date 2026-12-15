@@ -1,0 +1,132 @@
+syntax = "proto3";
+
+package nebius.maintenance.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "nebius/annotations.proto";
+import "nebius/common/v1/metadata.proto";
+import "nebius/maintenance/v1alpha1/infrastructure_maintenance_common.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/maintenance/v1alpha1";
+option java_multiple_files = true;
+option java_outer_classname = "InfrastructureMaintenanceProto";
+option java_package = "ai.nebius.pub.maintenance.v1alpha1";
+
+// Details of an infrastructure maintenance event.
+message InfrastructureMaintenance {
+  option (resource_behavior) = UNNAMED;
+
+  // Identifier of the maintenance event.
+  common.v1.ResourceMetadata metadata = 1 [
+    (buf.validate.field).required = true,
+    (subfield_settings) = {
+      field_path: "parent_id"
+      is_required: false
+    }
+  ];
+
+  // Current details of the maintenance event.
+  InfrastructureMaintenanceSpec spec = 2 [(buf.validate.field).required = true];
+
+  // Announcement times and progress of the maintenance work.
+  InfrastructureMaintenanceStatus status = 3 [
+    (buf.validate.field).required = true,
+    (field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+// Scope, schedule, and description of a maintenance event.
+message InfrastructureMaintenanceSpec {
+  option (buf.validate.message) = {
+    cel: [
+      {
+        id: "maintenance_event_spec.scheduled_window"
+        message: "scheduled_start must be earlier than scheduled_end"
+        expression: "!has(this.scheduled_start) || !has(this.scheduled_end) || this.scheduled_start < this.scheduled_end"
+      }
+    ]
+  };
+
+  // Nonblank title of the maintenance event.
+  string title = 1 [(buf.validate.field).required = true];
+
+  // Nonblank description of the maintenance work.
+  string description = 2 [(buf.validate.field).required = true];
+
+  // Canonical region name, such as "eu-north1".
+  // This name describes the affected scope.
+  string region = 3 [(buf.validate.field) = {
+    string: {max_bytes: 64}
+    required: true
+  }];
+
+  // Name of the affected cluster.
+  // Empty when no name is available or the scope does not select a cluster.
+  string cluster = 4;
+
+  // Expected extent of the maintenance impact.
+  FabricImpact fabric_impact = 5 [(buf.validate.field).required = true];
+
+  // Start of the half-open maintenance interval.
+  google.protobuf.Timestamp scheduled_start = 6 [(buf.validate.field).required = true];
+
+  // End of the half-open maintenance interval. It must be later than scheduled_start.
+  google.protobuf.Timestamp scheduled_end = 7 [(buf.validate.field).required = true];
+}
+
+// Announcement times and progress of a maintenance event.
+message InfrastructureMaintenanceStatus {
+  // Current lifecycle state. The unspecified state is never returned.
+  LifecycleState state = 1 [(buf.validate.field) = {
+    enum: {
+      not_in: [0]
+    }
+  }];
+
+  // Time when the event was first announced.
+  google.protobuf.Timestamp initially_announced_at = 2 [(buf.validate.field).required = true];
+
+  // Time when the current event details became available.
+  google.protobuf.Timestamp latest_published_at = 3 [(buf.validate.field).required = true];
+
+  // Time when the maintenance work actually started.
+  google.protobuf.Timestamp actual_start = 4;
+
+  // Time when the maintenance work actually ended.
+  google.protobuf.Timestamp actual_end = 5;
+
+  // Comment associated with the current event details.
+  // Empty when the latest update has no comment.
+  string comment = 6;
+}
+
+// Changes to a maintenance event at a specific time.
+message InfrastructureMaintenanceHistoryEntry {
+  // Time when the changes occurred.
+  google.protobuf.Timestamp changed_at = 1 [(buf.validate.field).required = true];
+
+  // Comment associated with this history item.
+  // Empty when no comment is available.
+  string comment = 2;
+
+  // Changed fields. Each path occurs once.
+  // An item can contain a comment without field changes.
+  repeated InfrastructureMaintenanceFieldChange changes = 3;
+}
+
+// Previous and resulting values for one field of InfrastructureMaintenance.
+message InfrastructureMaintenanceFieldChange {
+  // Protobuf field path, such as spec.scheduled_start, in every transport.
+  string path = 1 [(buf.validate.field).required = true];
+
+  // Previous field value in the field's ProtoJSON representation. Explicit null means absence.
+  // The schema is the field referenced by path in InfrastructureMaintenance.
+  // Timestamps and enum names are strings. Empty strings remain values.
+  google.protobuf.Value old_value = 2 [(buf.validate.field).required = true];
+
+  // Resulting field value with the same representation as old_value.
+  // Both values are always populated, including explicit null values.
+  google.protobuf.Value new_value = 3 [(buf.validate.field).required = true];
+}

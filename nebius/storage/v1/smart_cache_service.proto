@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package nebius.storage.v1;
+
+import "buf/validate/validate.proto";
+import "nebius/annotations.proto";
+import "nebius/common/v1/metadata.proto";
+import "nebius/common/v1/operation.proto";
+import "nebius/storage/v1/smart_cache.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/storage/v1";
+option java_multiple_files = true;
+option java_outer_classname = "SmartCacheServiceProto";
+option java_package = "ai.nebius.pub.storage.v1";
+
+// SmartCacheService manages caches.
+service SmartCacheService {
+  option (api_service_name) = "cpl.storage";
+
+  rpc Get(GetSmartCacheRequest) returns (SmartCache);
+
+  rpc GetByName(common.v1.GetByNameRequest) returns (SmartCache);
+
+  rpc List(ListSmartCachesRequest) returns (ListSmartCachesResponse);
+
+  rpc Create(CreateSmartCacheRequest) returns (common.v1.Operation);
+
+  rpc Update(UpdateSmartCacheRequest) returns (common.v1.Operation);
+
+  rpc Delete(DeleteSmartCacheRequest) returns (common.v1.Operation);
+}
+
+message GetSmartCacheRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["storagecache"]
+    }
+  ];
+}
+
+message ListSmartCachesRequest {
+  string parent_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["project"]
+    }
+  ];
+
+  int64 page_size = 2;
+
+  string page_token = 3;
+}
+
+message ListSmartCachesResponse {
+  repeated SmartCache items = 1;
+
+  string next_page_token = 2;
+}
+
+message CreateSmartCacheRequest {
+  common.v1.ResourceMetadata metadata = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      parent_resource: ["project"]
+    }
+  ];
+
+  SmartCacheSpec spec = 2 [(buf.validate.field).required = true];
+}
+
+message UpdateSmartCacheRequest {
+  common.v1.ResourceMetadata metadata = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      parent_resource: ["project"]
+    }
+  ];
+
+  SmartCacheSpec spec = 2;
+}
+
+message DeleteSmartCacheRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["storagecache"]
+    }
+  ];
+}

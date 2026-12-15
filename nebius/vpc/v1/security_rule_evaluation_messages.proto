@@ -1,0 +1,299 @@
+syntax = "proto3";
+
+package nebius.vpc.v1;
+
+import "buf/validate/validate.proto";
+import "nebius/annotations.proto";
+import "nebius/vpc/v1/security_rule.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/vpc/v1";
+option java_multiple_files = true;
+option java_outer_classname = "SecurityRuleEvaluationMessagesProto";
+option java_package = "ai.nebius.pub.vpc.v1";
+
+// EvaluateSecurityRulesRequest describes one L4 connectivity question.
+message EvaluateSecurityRulesRequest {
+  option (buf.validate.message) = {
+    cel: [
+      {
+        id: "evaluate_security_rules.cidr_to_cidr"
+        message: "CIDR-to-CIDR evaluation is not supported"
+        expression: "!(has(this.from.cidr) && has(this.to.cidr))"
+      }
+    ]
+  };
+
+  // Endpoint where the checked flow starts.
+  SecurityRuleEvaluationSourceEndpoint from = 1 [(buf.validate.field).required = true];
+
+  // Endpoint where the checked flow ends. For a CIDR, evaluation does not
+  // enumerate compute instances in the CIDR. It resolves one endpoint or
+  // returns an indeterminate verdict.
+  SecurityRuleEvaluationDestinationEndpoint to = 2 [(buf.validate.field).required = true];
+
+  // Protocol used to match security rules.
+  RuleProtocol protocol = 3 [(buf.validate.field).required = true];
+
+  // Network in whose context the flow is evaluated.
+  string network_id = 6 [
+    (nid) = {
+      resource: ["vpcnetwork"]
+    },
+    (buf.validate.field).required = true
+  ];
+}
+
+message EvaluateSecurityRulesResponse {
+  // Verdict aggregated from all route verdicts.
+  SecurityRuleEvaluationVerdict.Value verdict = 1;
+
+  // Route verdicts for the evaluated request.
+  repeated SecurityRuleEvaluationRouteVerdict routes = 2;
+}
+
+// Source endpoint can be a compute instance or a CIDR.
+message SecurityRuleEvaluationSourceEndpoint {
+  oneof endpoint {
+    option (buf.validate.oneof).required = true;
+
+    // Endpoint representing a compute instance.
+    SecurityRuleEvaluationComputeInstanceEndpoint compute_instance = 1;
+
+    // Endpoint representing a CIDR block.
+    string cidr = 2 [(buf.validate.field) = {
+      cel: [
+        {
+          id: "string.valid_cidr"
+          message: "value must be a valid CIDR"
+          expression: "this.isIpPrefix(true)"
+        }
+      ]
+    }];
+  }
+}
+
+// Destination endpoint can be a compute instance or a CIDR.
+message SecurityRuleEvaluationDestinationEndpoint {
+  oneof endpoint {
+    option (buf.validate.oneof).required = true;
+
+    // Endpoint representing a compute instance.
+    SecurityRuleEvaluationComputeInstanceEndpoint compute_instance = 1;
+
+    // Endpoint representing a CIDR block.
+    string cidr = 2 [(buf.validate.field) = {
+      cel: [
+        {
+          id: "string.valid_cidr"
+          message: "value must be a valid CIDR"
+          expression: "this.isIpPrefix(true)"
+        }
+      ]
+    }];
+  }
+
+  // Destination port. Zero means all destination ports. Ignored for protocols
+  // without ports.
+  int32 port = 3 [(buf.validate.field) = {
+    int32: {
+      lte: 65535
+      gte: 0
+    }
+  }];
+}
+
+message SecurityRuleEvaluationComputeInstanceEndpoint {
+  // Compute instance to resolve to a network interface.
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["computeinstance"]
+    }
+  ];
+
+  // Optional. If omitted, the first network interface in the requested network
+  // is used. When this message is used in the `from` field, the interface's
+  // primary IP allocation is used as the source.
+  string network_interface_name = 2;
+}
+
+message SecurityRuleEvaluationRouteVerdict {
+  // Control-plane approximation of the route expected in the dataplane. It
+  // assumes the corresponding VPC agent and OVS state was applied successfully.
+  oneof route {
+    // Direct route between endpoints in the same network.
+    SecurityRuleEvaluationDirectEffectiveRoute direct = 1;
+
+    // Route to an alias address assigned to a network interface.
+    SecurityRuleEvaluationAliasEffectiveRoute alias = 2;
+
+    // Route selected from a route table.
+    SecurityRuleEvaluationStaticEffectiveRoute static = 3;
+
+    // Route for traffic entering or leaving the VPC.
+    SecurityRuleEvaluationExternalEffectiveRoute external = 4;
+
+    // Route that could not be fully resolved.
+    SecurityRuleEvaluationUnresolvedEffectiveRoute unresolved = 5;
+  }
+
+  SecurityRuleEvaluationVerdict.Value verdict = 6;
+
+  // Present when source-side egress can be evaluated for this route.
+  SecurityRuleEvaluationDirectionVerdict egress = 7;
+
+  // Present when destination-side ingress can be evaluated for this route.
+  SecurityRuleEvaluationDirectionVerdict ingress = 8;
+}
+
+// Verdict of a security rule evaluation.
+message SecurityRuleEvaluationVerdict {
+  // Possible verdicts for the flow, a route or a direction of a route.
+  enum Value {
+    // The verdict is not set.
+    VERDICT_UNSPECIFIED = 0;
+
+    // Security rules allow the flow.
+    ALLOW = 1;
+
+    // Security rules deny the flow.
+    DENY = 2;
+
+    // The evaluation cannot decide whether security rules allow the flow.
+    // For example, a route is unresolved, a rule matches only part of a CIDR,
+    // or routes have different verdicts.
+    INDETERMINATE = 3;
+  }
+}
+
+// Direct route between endpoints in the same network.
+message SecurityRuleEvaluationDirectEffectiveRoute {
+  // Endpoint where the direct route starts.
+  SecurityRuleEvaluationRouteEndpoint source = 1;
+
+  // Endpoint where the direct route ends.
+  SecurityRuleEvaluationRouteEndpoint destination = 2;
+}
+
+// Route to an alias address assigned to a network interface.
+message SecurityRuleEvaluationAliasEffectiveRoute {
+  // Endpoint where the alias route starts.
+  SecurityRuleEvaluationRouteEndpoint source = 1;
+
+  // Endpoint where the alias route ends.
+  SecurityRuleEvaluationRouteEndpoint destination = 2;
+}
+
+// Route selected from a route table.
+message SecurityRuleEvaluationStaticEffectiveRoute {
+  string route_table_id = 1 [(nid) = {
+    resource: ["vpcroutetable"]
+  }];
+
+  string route_id = 2 [(nid) = {
+    resource: ["vpcroute"]
+  }];
+
+  // Endpoint where the static route starts.
+  SecurityRuleEvaluationRouteEndpoint source = 3;
+
+  // Endpoint where the static route ends.
+  SecurityRuleEvaluationRouteEndpoint destination = 4;
+
+  // Next-hop endpoint selected by the static route.
+  SecurityRuleEvaluationRouteEndpoint next_hop = 5;
+}
+
+// Route for traffic entering or leaving the VPC. Only source-side egress is
+// evaluated for outbound traffic. Only destination-side ingress is evaluated
+// for inbound traffic. Public-address attachment, NAT, gateway health,
+// gateway routing, and reachability are not evaluated.
+message SecurityRuleEvaluationExternalEffectiveRoute {
+  // Present for outbound traffic when a source route table was resolved.
+  string route_table_id = 1 [(nid) = {
+    resource: ["vpcroutetable"]
+  }];
+
+  // Present for outbound traffic when a route was selected.
+  string route_id = 2 [(nid) = {
+    resource: ["vpcroute"]
+  }];
+
+  // Endpoint where the external route starts.
+  SecurityRuleEvaluationRouteEndpoint source = 3;
+
+  // Endpoint where the external route ends.
+  SecurityRuleEvaluationRouteEndpoint destination = 4;
+}
+
+// Route that could not be fully resolved. Unlike an external route, this route
+// can be inside or partially inside the VPC.
+message SecurityRuleEvaluationUnresolvedEffectiveRoute {
+  // Present when a source route table was resolved.
+  string route_table_id = 1 [(nid) = {
+    resource: ["vpcroutetable"]
+  }];
+
+  // Endpoint where route resolution started.
+  SecurityRuleEvaluationRouteEndpoint source = 2;
+
+  // Endpoint that route resolution could not reach.
+  SecurityRuleEvaluationRouteEndpoint destination = 3;
+
+  // Human-readable explanation of the resolution failure.
+  string reason = 4;
+
+  // Present when resolution failed for a matched static route.
+  string route_id = 5 [(nid) = {
+    resource: ["vpcroute"]
+  }];
+}
+
+message SecurityRuleEvaluationRouteEndpoint {
+  // CIDR block of the endpoint, for example, "10.0.0.0/24".
+  string cidr = 1;
+
+  // Allocation that owns the effective address, when known. For a source
+  // compute instance, this is the selected interface's primary IP allocation.
+  string allocation_id = 2 [(nid) = {
+    resource: ["vpcallocation"]
+  }];
+
+  // Network interface that owns the effective address, when known.
+  SecurityRuleEvaluationNetworkInterface network_interface = 3;
+}
+
+message SecurityRuleEvaluationNetworkInterface {
+  string instance_id = 1 [(nid) = {
+    resource: ["computeinstance"]
+  }];
+
+  string name = 2;
+}
+
+message SecurityRuleEvaluationDirectionVerdict {
+  // Verdict for this direction of the route.
+  SecurityRuleEvaluationVerdict.Value verdict = 1;
+
+  // Explains an indeterminate verdict or an implicit deny.
+  // Use "IMPLICIT_DENY" for an implicit deny.
+  string reason = 2;
+
+  // Rules that explain the verdict, in evaluation order.
+  // Several rules can jointly cover the evaluated flow.
+  // All rules have the same action.
+  // Empty for an implicit deny.
+  repeated SecurityRuleEvaluationMatchedRule matched_rules = 3;
+}
+
+message SecurityRuleEvaluationMatchedRule {
+  string security_group_id = 1 [(nid) = {
+    resource: ["vpcsecuritygroup"]
+  }];
+
+  string security_rule_id = 2 [(nid) = {
+    resource: ["vpcsecurityrule"]
+  }];
+
+  RuleAccessAction action = 3;
+}

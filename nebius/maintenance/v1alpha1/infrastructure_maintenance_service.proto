@@ -1,0 +1,204 @@
+syntax = "proto3";
+
+package nebius.maintenance.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "nebius/annotations.proto";
+import "nebius/maintenance/v1alpha1/infrastructure_maintenance.proto";
+import "nebius/maintenance/v1alpha1/infrastructure_maintenance_common.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/maintenance/v1alpha1";
+option java_multiple_files = true;
+option java_outer_classname = "InfrastructureMaintenanceServiceProto";
+option java_package = "ai.nebius.pub.maintenance.v1alpha1";
+
+// Reads infrastructure maintenance events across all regions.
+// An authorized customer can read every event, including events affecting other tenants.
+// Requires IAM authentication. Every authenticated user and service account can read this catalog.
+// This service does not determine whether the caller's resources are affected.
+service InfrastructureMaintenanceService {
+  option (api_service_name) = "maintenance-api";
+
+  // Returns the current details and lifecycle state of a maintenance event.
+  // Includes completed and cancelled events.
+  // Requires IAM authentication. Every authenticated user and service account can read this catalog.
+  // Returns NOT_FOUND if the event is unavailable.
+  rpc Get(GetInfrastructureMaintenanceRequest) returns (InfrastructureMaintenance);
+
+  // Returns the change history of a maintenance event.
+  // History begins with the initial announcement.
+  // The initial announcement uses null for previous field values.
+  // Each pagination sequence uses a fixed snapshot of the history.
+  // Later changes appear in a new pagination sequence.
+  // Requires the same authentication and event access as Get.
+  // Region names match the current names returned by Get and List.
+  // Region name updates do not create history items.
+  rpc History(HistoryInfrastructureMaintenanceRequest) returns (HistoryInfrastructureMaintenanceResponse) {
+    option (method_behavior) = METHOD_PAGINATED;
+  }
+
+  // Lists maintenance events from every region, including completed and cancelled events.
+  // Sorts by scheduled_start descending, then by event ID descending.
+  // Filters apply before pagination.
+  // An empty region filter includes all regions in the current API environment.
+  // Requires IAM authentication. Every authenticated user and service account can read this catalog.
+  // Concurrent event changes can cause repeated or skipped events between pages.
+  // Pages do not represent an immutable snapshot.
+  // Clients can restart pagination and deduplicate by event ID.
+  rpc List(ListInfrastructureMaintenancesRequest) returns (ListInfrastructureMaintenancesResponse) {
+    option (method_behavior) = METHOD_PAGINATED;
+  }
+}
+
+// Selects one maintenance event by its identifier.
+message GetInfrastructureMaintenanceRequest {
+  // Identifier of the maintenance event.
+  string id = 1 [
+    (buf.validate.field) = {
+      string: {max_bytes: 128}
+      required: true
+    },
+    (nid) = {
+      resource: ["infrastructuremaintenance"]
+    }
+  ];
+}
+
+// Selects maintenance events and controls pagination.
+message ListInfrastructureMaintenancesRequest {
+  // Optional filters for the event collection.
+  // Different fields combine with AND. Values within each array combine with OR.
+  message Filters {
+    option (buf.validate.message) = {
+      cel: [
+        {
+          id: "maintenance_event_filters.scheduled_window"
+          message: "scheduled_from must be earlier than scheduled_to"
+          expression: "!has(this.scheduled_from) || !has(this.scheduled_to) || this.scheduled_from < this.scheduled_to"
+        }
+      ]
+    };
+
+    // Lifecycle states to include. An empty list includes all supported states.
+    repeated LifecycleState states = 1 [(buf.validate.field) = {
+      repeated: {
+        max_items: 4
+        unique: true
+        items: {
+          enum: {
+            defined_only: true
+            not_in: [0]
+          }
+        }
+      }
+    }];
+
+    // Exact canonical region identifiers, such as "eu-north1".
+    // An empty list includes all regions in the current API environment.
+    // These names describe affected regions, not the API endpoint's serving region.
+    repeated string regions = 2 [(buf.validate.field) = {
+      repeated: {
+        max_items: 50
+        unique: true
+        items: {
+          string: {
+            min_len: 1
+            max_bytes: 64
+          }
+        }
+      }
+    }];
+
+    // Lower bound of a half-open interval. Matches events with scheduled_end > scheduled_from.
+    // An omitted value leaves the lower bound unrestricted.
+    google.protobuf.Timestamp scheduled_from = 3;
+
+    // Upper bound of a half-open interval. Matches events with scheduled_start < scheduled_to.
+    // An omitted value leaves the upper bound unrestricted.
+    // When both bounds exist, scheduled_from must be earlier than scheduled_to.
+    google.protobuf.Timestamp scheduled_to = 4;
+
+    // Case-insensitive substring of the event title or event ID.
+    // Empty means no restriction. Other values require at least two Unicode characters and at most 256 UTF-8 bytes.
+    // Whitespace-only search is invalid.
+    // Treat percent signs and underscores as literal characters.
+    string search = 5 [(buf.validate.field) = {
+      string: {
+        min_len: 2
+        max_bytes: 256
+        pattern: "\\S"
+      }
+      ignore: IGNORE_IF_ZERO_VALUE
+    }];
+  }
+
+  // Maximum number of events to return. Zero selects the default of 50.
+  // Accepted values are 0 through 200.
+  int64 page_size = 1 [(buf.validate.field) = {
+    int64: {
+      lte: 200
+      gte: 0
+    }
+  }];
+
+  // Opaque continuation token from a previous response. Empty selects the first page.
+  // Preserve filters between pages. Page size can change.
+  // Invalid or filter-mismatched tokens return INVALID_ARGUMENT.
+  // Continuation requests require authentication and authorization on every page.
+  string page_token = 2 [(buf.validate.field) = {
+    string: {max_bytes: 4096}
+  }];
+
+  // Filters applied to the current event details.
+  // Omitted filters and empty arrays impose no restriction.
+  Filters filters = 3;
+}
+
+// One page of infrastructure maintenance events.
+message ListInfrastructureMaintenancesResponse {
+  // Events in descending scheduled-start and event-ID order.
+  repeated InfrastructureMaintenance items = 1;
+
+  // Continuation token for the next page. Empty means no further page exists.
+  string next_page_token = 2;
+}
+
+// Selects history of one event.
+message HistoryInfrastructureMaintenanceRequest {
+  // Identifier of the event.
+  string id = 1 [
+    (buf.validate.field) = {
+      string: {max_bytes: 128}
+      required: true
+    },
+    (nid) = {
+      resource: ["infrastructuremaintenance"]
+    }
+  ];
+
+  // Maximum number of history items. Zero selects 50. Accepted values are 0 through 200.
+  int64 page_size = 2 [(buf.validate.field) = {
+    int64: {
+      lte: 200
+      gte: 0
+    }
+  }];
+
+  // Opaque continuation token. Empty selects the first page.
+  // Preserve the event between pages. Page size can change.
+  // Continuation requests require authentication on every page.
+  string page_token = 3 [(buf.validate.field) = {
+    string: {max_bytes: 4096}
+  }];
+}
+
+// One page of maintenance event history.
+message HistoryInfrastructureMaintenanceResponse {
+  // Newest changes first. Equal timestamps have a stable service-defined order.
+  // An item is never split across pages.
+  repeated InfrastructureMaintenanceHistoryEntry items = 1;
+
+  // Empty means that no further page exists in this traversal.
+  string next_page_token = 2;
+}

@@ -145,6 +145,37 @@ message BucketSpec {
   // A non-empty `last_access` overrides `lifecycle_configuration.last_access_filter`.
   LastAccessConfiguration last_access = 15;
 
+  // Smart cache configuration for a bucket. Defines which cache to use and a rule to determine whether object
+  // must be cached at all.
+  SmartCache smart_cache = 16;
+
+  message SmartCache {
+    // Smart cache id to be used for caching bucket's blobs.
+    string id = 1 [
+      (buf.validate.field).required = true,
+      (nid) = {
+        resource: ["storagecache"]
+      }
+    ];
+
+    // List of rules defining caching behavior. When rules is empty, all blobs
+    // will be cached.
+    repeated Rule rules = 2 [(buf.validate.field) = {
+      repeated: {max_items: 10}
+    }];
+
+    message Rule {
+      // Path GLOB to enable the cache for.
+      // Example: "cached/directory/*.lancedb" matches all .lancedb files under the cached/directory directory.
+      string path = 1 [(buf.validate.field) = {
+        string: {max_len: 512}
+      }];
+    }
+
+    // Enables caching.
+    bool enabled = 3;
+  }
+
   // Configuration to optimize buckets for high read load.
   ReadOptimized read_optimized = 18;
 }
