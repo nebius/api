@@ -122,7 +122,7 @@ message ResourceAdviceStatus {
     // Reflects relevance of the data.
     DataState data_state = 1;
 
-    // Current units that can be allocated immediately (clipped by quota).
+    // Current units that can be allocated immediately, limited by the remaining quota.
     uint32 available = 2;
 
     // The user's maximum quota limit for this resource type.

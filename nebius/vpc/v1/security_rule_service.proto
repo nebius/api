@@ -7,6 +7,7 @@ import "nebius/annotations.proto";
 import "nebius/common/v1/metadata.proto";
 import "nebius/common/v1/operation.proto";
 import "nebius/vpc/v1/security_rule.proto";
+import "nebius/vpc/v1/security_rule_evaluation_messages.proto";
 
 option go_package = "github.com/nebius/gosdk/proto/nebius/vpc/v1";
 option java_multiple_files = true;
@@ -34,6 +35,21 @@ service SecurityRuleService {
 
   // Deletes a security rule by its ID.
   rpc Delete(DeleteSecurityRuleRequest) returns (common.v1.Operation);
+
+  // Evaluates configured routes and security rules for the requested flow.
+  // Returns INVALID_ARGUMENT when the protocol or an endpoint is invalid, or
+  // when both endpoints are CIDRs.
+  // Returns INVALID_ARGUMENT when the endpoints have no compatible address family.
+  // Returns FAILED_PRECONDITION when a selected interface has no usable address for its role in the flow.
+  // Returns FAILED_PRECONDITION when an address that a selected interface uses for its role is not reconciled yet.
+  // Returns FAILED_PRECONDITION when an address that covers or is in a requested CIDR is not reconciled yet.
+  // Such an address is being attached, replaced or removed, or its instance is stopping or being deleted.
+  // An automatic address that is not issued yet is not considered.
+  // Returns FAILED_PRECONDITION when the security groups of an interface that decides the verdict are not reconciled yet.
+  // Returns NOT_FOUND when a referenced network or compute instance does not
+  // exist, or when the compute instance has no interface with the requested
+  // name.
+  rpc Evaluate(EvaluateSecurityRulesRequest) returns (EvaluateSecurityRulesResponse);
 }
 
 message GetSecurityRuleRequest {

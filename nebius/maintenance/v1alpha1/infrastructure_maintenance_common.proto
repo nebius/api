@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package nebius.maintenance.v1alpha1;
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/maintenance/v1alpha1";
+option java_multiple_files = true;
+option java_outer_classname = "InfrastructureMaintenanceCommonProto";
+option java_package = "ai.nebius.pub.maintenance.v1alpha1";
+
+// Expected effect of maintenance on the affected fabric.
+enum FabricImpact {
+  // The maintenance impact is not specified.
+  FABRIC_IMPACT_UNSPECIFIED = 0;
+
+  // The maintenance affects the entire selected fabric.
+  FABRIC_IMPACT_FULL = 1;
+
+  // The maintenance affects part of the selected fabric.
+  FABRIC_IMPACT_PARTIAL = 2;
+}
+
+// Current lifecycle state of infrastructure maintenance.
+enum LifecycleState {
+  // The maintenance state is not specified.
+  LIFECYCLE_STATE_UNSPECIFIED = 0;
+
+  // The maintenance work is scheduled.
+  LIFECYCLE_STATE_SCHEDULED = 1;
+
+  // The maintenance work is in progress.
+  LIFECYCLE_STATE_IN_PROGRESS = 2;
+
+  // The maintenance work is complete.
+  LIFECYCLE_STATE_COMPLETED = 3;
+
+  // The maintenance work is cancelled.
+  LIFECYCLE_STATE_CANCELLED = 4;
+}

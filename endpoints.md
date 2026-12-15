@@ -79,6 +79,7 @@
   * [nebius.common.v1.OperationService](nebius/common/v1/operation_service.proto)
   * [nebius.storage.v1.BucketService](nebius/storage/v1/bucket_service.proto)
   * [nebius.storage.v1.InventoryService](nebius/storage/v1/inventory_service.proto)
+  * [nebius.storage.v1.SmartCacheService](nebius/storage/v1/smart_cache_service.proto)
 * cpl.teplo.api.nebius.cloud:443
   * [nebius.common.v1.OperationService](nebius/common/v1/operation_service.proto)
   * [nebius.logging.v1.LogExportService](nebius/logging/v1/log_export_service.proto)
@@ -97,6 +98,8 @@
   * [nebius.mysterybox.v1.PayloadService](nebius/mysterybox/v1/payload_service.proto)
 * dpl.secretstash.api.nebius.cloud:443
   * [nebius.secretstash.v1.PayloadService](nebius/secretstash/v1/payload_service.proto)
+* maintenance-api.api.nebius.cloud:443
+  * [nebius.maintenance.v1alpha1.InfrastructureMaintenanceService](nebius/maintenance/v1alpha1/infrastructure_maintenance_service.proto)
 * maintenance.msp.api.nebius.cloud:443
   * [nebius.maintenance.v1alpha1.MaintenanceService](nebius/maintenance/v1alpha1/maintenance_service.proto)
 * mk8s.api.nebius.cloud:443

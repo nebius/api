@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package nebius.storage.v1;
+
+import "buf/validate/validate.proto";
+import "nebius/annotations.proto";
+import "nebius/common/v1/metadata.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/storage/v1";
+option java_multiple_files = true;
+option java_outer_classname = "SmartCacheProto";
+option java_package = "ai.nebius.pub.storage.v1";
+
+// SmartCache provides cache capacity for objects in Object Storage buckets.
+message SmartCache {
+  common.v1.ResourceMetadata metadata = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      parent_resource: ["project"]
+    }
+  ];
+
+  SmartCacheSpec spec = 2 [(buf.validate.field).required = true];
+
+  SmartCacheStatus status = 3 [(field_behavior) = OUTPUT_ONLY];
+}
+
+message SmartCacheSpec {
+  // Specify the cache capacity in GiB, TiB, or PiB. The minimum capacity is 1 TiB.
+  oneof capacity {
+    option (buf.validate.oneof).required = true;
+
+    int64 capacity_gibibytes = 1;
+
+    int64 capacity_tebibytes = 2;
+
+    int64 capacity_pebibytes = 3;
+  }
+}
+
+message SmartCacheStatus {}
