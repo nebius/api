@@ -27,7 +27,6 @@ message ResourceMetadata {
   // Version of the resource for safe concurrent modifications and consistent reads.
   // Positive and monotonically increases on each resource spec change (but *not* on each change of the
   // resource's container(s) or status).
-  // Service allows zero value or current.
   int64 resource_version = 4 [(buf.validate.field) = {
     int64: {gte: 0}
   }];
@@ -48,6 +47,39 @@ message ResourceMetadata {
     (field_behavior) = IMMUTABLE,
     (field_behavior) = NON_EMPTY_DEFAULT
   ];
+
+  // Labels assigned to this resource by API service(s).
+  // Output-only: Read-only for API clients. API services MAY modify the labels between API calls.
+  //
+  // Service labels MUST NOT be used as security attributes.
+  // Orchestration SHOULD NOT rely on service labels _alone_.
+  //
+  // The following service labels MAY be present:
+  // * `nebius.com/managed-by-api-service-name` names the API service that manages this resource, e.g., "dns".
+  //   You SHOULD NOT update or delete this resource directly.
+  // * `nebius.com/managed-by-resource-id` gives the ID of the API resource that directly manages this resource, e.g., "computeinstance-..."
+  //   To update or delete this resource, you SHOULD use the directly managing resource.
+  // * `<service>.nebius.com/<label>` are service-specific labels, defined and documented by a particular API service.
+  //   E.g., `dns.nebius.com/vpc-network-id` contains VPC network ID for an automatically created DNS record.
+  map<string, string> service_labels = 10 [
+    (field_behavior) = PUBLIC_OUTPUT_ONLY,
+    (buf.validate.field) = {
+      map: {
+        keys: {
+          cel: [
+            {
+              id: "service_labels.key.valid"
+              message: "service_labels key must be of the form `<valid.domain.name>/<valid-dns_label>`"
+              expression: "this.size() <= 317 && this.matches('^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?/[a-z0-9](?:[a-z0-9._-]{0,61}[a-z0-9])?$')"
+            }
+          ]
+        }
+        values: {
+          string: {max_bytes: 1024}
+        }
+      }
+    }
+  ];
 }
 
 // This message is used as the request for the `GetByName` method in services supporting uniqueness
@@ -63,6 +95,6 @@ message GetByNameRequest {
 
   // Region in which to search for the resource, such as `eu-north1` or `us-central1`.
   // Applicable when `parent_id` is a project ID.
-  // If omitted, the project's region is used.
+  // If omitted, the project's default region is used.
   string region = 3;
 }

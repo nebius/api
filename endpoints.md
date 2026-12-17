@@ -19,6 +19,7 @@
 * audit.api.nebius.cloud:443
   * [nebius.audit.v2.AuditEventExportService](nebius/audit/v2/audit_event_export_service.proto)
   * [nebius.audit.v2.AuditEventService](nebius/audit/v2/audit_event_service.proto)
+  * [nebius.audit.v2.AuditEventStreamService](nebius/audit/v2/audit_event_stream_service.proto)
   * [nebius.common.v1.OperationService](nebius/common/v1/operation_service.proto)
 * capacity-advisor.billing-cpl.api.nebius.cloud:443
   * [nebius.capacity.v1.ResourceAdviceService](nebius/capacity/v1/resource_advice_service.proto)

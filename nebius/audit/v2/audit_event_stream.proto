@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package nebius.audit.v2;
+
+import "buf/validate/validate.proto";
+import "nebius/annotations.proto";
+import "nebius/audit/v2/audit_event_export.proto";
+import "nebius/audit/v2/audit_event_service.proto";
+import "nebius/common/v1/metadata.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/audit/v2";
+option java_multiple_files = true;
+option java_outer_classname = "AuditEventStreamProto";
+option java_package = "ai.nebius.pub.audit.v2";
+
+// A stream that delivers filtered audit events to a default storage or to an object storage destination.
+message AuditEventStream {
+  common.v1.ResourceMetadata metadata = 1 [(buf.validate.field).required = true];
+
+  AuditEventStreamSpec spec = 2 [(buf.validate.field).required = true];
+
+  AuditEventStreamStatus status = 3;
+}
+
+message AuditEventStreamSpec {
+  // Params to selects the audit events for the stream.
+  AuditEventStreamParams params = 1 [(buf.validate.field).required = true];
+
+  // Destination where matching audit events are written.
+  AuditEventStreamDestination destination = 2 [(buf.validate.field).required = true];
+
+  // Whether the audit event stream is disabled.
+  bool disabled = 4;
+}
+
+message AuditEventStreamParams {
+  // Type of audit event to stream.
+  EventType event_type = 1 [(buf.validate.field).required = true];
+
+  // Expression that selects audit events to stream.
+  string filter = 2 [(sensitive) = true];
+}
+
+message AuditEventStreamDestination {
+  // The storage type is fixed when you create the stream.
+  oneof target {
+    option (buf.validate.oneof).required = true;
+    option (oneof_behavior) = IMMUTABLE;
+
+    // Object storage destination.
+    NebiusObjectStorageDestination object_storage = 1;
+
+    // or default storage
+    DefaultStorageDestination default_storage = 2 [(field_behavior) = MEANINGFUL_EMPTY_VALUE];
+  }
+}
+
+// Default storage for audit events
+message DefaultStorageDestination {}
+
+message AuditEventStreamStatus {
+  // Operational state of an audit event stream.
+  enum State {
+    STATE_UNSPECIFIED = 0;
+
+    ACTIVE = 1;
+
+    DISABLED = 2;
+
+    ERROR = 3;
+  }
+
+  State state = 1 [(buf.validate.field).required = true];
+
+  // last error message when state = ERROR
+  string last_error_message = 2;
+}
