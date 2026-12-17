@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package nebius.audit.v2;
+
+import "buf/validate/validate.proto";
+import "nebius/annotations.proto";
+import "nebius/audit/v2/audit_event_stream.proto";
+import "nebius/common/v1/metadata.proto";
+import "nebius/common/v1/operation.proto";
+
+option go_package = "github.com/nebius/gosdk/proto/nebius/audit/v2";
+option java_multiple_files = true;
+option java_outer_classname = "AuditEventStreamServiceProto";
+option java_package = "ai.nebius.pub.audit.v2";
+
+// Service for managing audit event streams.
+service AuditEventStreamService {
+  option (api_service_name) = "audit";
+
+  // Creates an audit event stream. The default CPL stream name is reserved for internal use.
+  rpc Create(CreateAuditEventStreamRequest) returns (common.v1.Operation);
+
+  // Updates an audit event stream.
+  //
+  // You can change these fields.
+  //
+  // - `metadata.name`
+  // - `metadata.labels`
+  // - `spec.params.event_type`
+  // - `spec.params.filter`
+  // - `spec.disabled`
+  // - `spec.destination.object_storage.object_prefix` for Object Storage streams
+  //
+  //
+  // Omitted fields keep their current values. Use the `x-resetmask` header to reset mutable fields to their defaults.
+  // The storage type and bucket are fixed when you create the stream.
+  rpc Update(UpdateAuditEventStreamRequest) returns (common.v1.Operation);
+
+  // Deletes an audit event stream. Default CPL streams cannot be deleted.
+  rpc Delete(DeleteAuditEventStreamRequest) returns (common.v1.Operation);
+
+  rpc Get(GetAuditEventStreamRequest) returns (AuditEventStream);
+
+  rpc GetByName(GetAuditEventStreamByNameRequest) returns (AuditEventStream);
+
+  rpc List(ListAuditEventStreamsRequest) returns (ListAuditEventStreamResponse);
+}
+
+message CreateAuditEventStreamRequest {
+  common.v1.ResourceMetadata metadata = 1 [(buf.validate.field).required = true];
+
+  AuditEventStreamSpec spec = 2 [(buf.validate.field).required = true];
+
+  // Region in which to create the audit event stream, such as `eu-north1` or `us-central1`.
+  string region = 3 [(buf.validate.field).required = true];
+}
+
+message UpdateAuditEventStreamRequest {
+  // The metadata of the stream. Set `metadata.id` to identify the stream.
+  common.v1.ResourceMetadata metadata = 1 [(buf.validate.field).required = true];
+
+  // The stream fields to update.
+  AuditEventStreamSpec spec = 2 [(buf.validate.field).required = true];
+}
+
+message DeleteAuditEventStreamRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["auditeventstream"]
+    }
+  ];
+}
+
+message GetAuditEventStreamRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["auditeventstream"]
+    }
+  ];
+}
+
+message GetAuditEventStreamByNameRequest {
+  string parent_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["tenant"]
+    }
+  ];
+
+  string name = 2 [(buf.validate.field) = {
+    string: {max_bytes: 1024}
+    required: true
+  }];
+
+  // Region in which to search for the audit event stream, such as `eu-north1` or `us-central1`.
+  string region = 3 [(buf.validate.field).required = true];
+}
+
+message ListAuditEventStreamsRequest {
+  string parent_id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["tenant"]
+    }
+  ];
+
+  // Maximum streams per page. A zero or omitted value uses 100. The maximum is 1000.
+  int64 page_size = 2 [(buf.validate.field) = {
+    int64: {
+      lte: 1000
+      gte: 0
+    }
+  }];
+
+  string page_token = 3;
+
+  // Region in which to list audit event streams, such as `eu-north1` or `us-central1`.
+  string region = 4 [(buf.validate.field).required = true];
+}
+
+message ListAuditEventStreamResponse {
+  repeated AuditEventStream items = 1;
+
+  string next_page_token = 2;
+}

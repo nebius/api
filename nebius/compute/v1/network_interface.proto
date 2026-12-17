@@ -114,6 +114,11 @@ message NetworkInterfaceStatus {
 
   // Effective security groups associated with the network interface.
   repeated SecurityGroupStatus security_groups = 10;
+
+  // Subnet ID used by the interface, including when spec.subnet_id is omitted.
+  string subnet_id = 11 [(nid) = {
+    resource: ["vpcsubnet"]
+  }];
 }
 
 message IPAddressStatus {

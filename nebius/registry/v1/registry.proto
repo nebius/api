@@ -3,6 +3,7 @@ syntax = "proto3";
 package nebius.registry.v1;
 
 import "buf/validate/validate.proto";
+import "google/protobuf/duration.proto";
 import "nebius/annotations.proto";
 import "nebius/common/v1/metadata.proto";
 
@@ -33,6 +34,45 @@ message RegistrySpec {
   string description = 1;
 
   int32 images_count = 2 [(field_behavior) = OUTPUT_ONLY];
+
+  // Controls automatic image cleanup. The service keeps all images if this field is not set.
+  CleanupPolicy cleanup_policy = 3;
+}
+
+// Defines automatic cleanup for images in the registry.
+message CleanupPolicy {
+  repeated CleanupRule rules = 1 [(buf.validate.field) = {
+    repeated: {min_items: 1}
+  }];
+}
+
+// Defines one cleanup strategy.
+message CleanupRule {
+  oneof strategy {
+    option (buf.validate.oneof).required = true;
+
+    ExpireAfterCreation expire_after_creation = 1;
+
+    ExpireAfterLastAccess expire_after_last_access = 2;
+  }
+}
+
+// Deletes an image after a period from its creation time.
+message ExpireAfterCreation {
+  google.protobuf.Duration duration = 1 [(buf.validate.field) = {
+    duration: {
+      gt: {}
+    }
+  }];
+}
+
+// Deletes an image after a period from its last access time.
+message ExpireAfterLastAccess {
+  google.protobuf.Duration duration = 1 [(buf.validate.field) = {
+    duration: {
+      gt: {}
+    }
+  }];
 }
 
 message RegistryStatus {
