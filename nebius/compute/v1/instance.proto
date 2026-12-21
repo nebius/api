@@ -109,10 +109,14 @@ message InstanceSpec {
     ]
   }];
 
-  // NVLink Instance Group ID associated with the VM
-  string nvl_instance_group_id = 21 [(nid) = {
-    resource: ["computenvlinstancegroup"]
-  }];
+  // ID of the NVLink instance group for this VM.
+  // You can set this ID only when you create the VM.
+  string nvl_instance_group_id = 21 [
+    (field_behavior) = IMMUTABLE,
+    (nid) = {
+      resource: ["computenvlinstancegroup"]
+    }
+  ];
 
   ReservationPolicy reservation_policy = 23;
 
