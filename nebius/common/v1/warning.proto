@@ -99,5 +99,8 @@ message Warning {
 
     // The client tool version is outdated. The client can continue to use it.
     CODE_OUTDATED_TOOL_VERSION = 12;
+
+    // The project's network list is empty within the scope of the request.
+    CODE_EMPTY_NETWORK_LIST = 13;
   }
 }

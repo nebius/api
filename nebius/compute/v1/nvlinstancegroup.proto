@@ -66,6 +66,15 @@ message NVLInstanceGroupStatus {
   // Indicates whether there is an ongoing operation with any VM in the InstanceGroup
   bool reconciling = 3;
 
+  // Number of nodes in the rack that are healthy and can host a VM of this
+  // group. Includes nodes that already run a VM of the group. Excludes nodes
+  // under maintenance or otherwise unable to start a VM.
+  int64 total_nodes_schedulable = 7;
+
+  // Number of schedulable nodes that currently have no running VM and can host
+  // a new one.
+  int64 available_schedulable_nodes = 8;
+
   // ID of the active nebius.compute.v2 maintenance event with the earliest deadline for this NVLink instance group.
   // Empty if the group has no active maintenance events.
   string maintenance_event_id = 11 [(nid) = {
