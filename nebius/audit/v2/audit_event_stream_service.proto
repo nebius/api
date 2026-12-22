@@ -33,6 +33,7 @@ service AuditEventStreamService {
   //
   //
   // Omitted fields keep their current values. Use the `x-resetmask` header to reset mutable fields to their defaults.
+  // Include the enclosing messages when you reset a nested field through the API gateway.
   // The storage type and bucket are fixed when you create the stream.
   rpc Update(UpdateAuditEventStreamRequest) returns (common.v1.Operation);
 
@@ -56,11 +57,11 @@ message CreateAuditEventStreamRequest {
 }
 
 message UpdateAuditEventStreamRequest {
-  // The metadata of the stream. Set `metadata.id` to identify the stream.
+  // Set `metadata.id` to identify the stream. Other metadata fields are optional.
   common.v1.ResourceMetadata metadata = 1 [(buf.validate.field).required = true];
 
   // The stream fields to update.
-  AuditEventStreamSpec spec = 2 [(buf.validate.field).required = true];
+  AuditEventStreamSpec spec = 2;
 }
 
 message DeleteAuditEventStreamRequest {

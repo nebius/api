@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package nebius.iam.v1;
 
+import "buf/validate/validate.proto";
 import "nebius/annotations.proto";
 import "nebius/common/v1/operation.proto";
 import "nebius/iam/v1/tenant_user_account.proto";
@@ -24,7 +25,13 @@ service TenantUserAccountService {
 }
 
 message GetTenantUserAccountRequest {
-  string id = 1; // Tenant user account ID, such as `tenantuseraccount-{region}someuniquesuffix`.
+  // Tenant user account ID, such as `tenantuseraccount-{region}someuniquesuffix`.
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["tenantuseraccount"]
+    }
+  ];
 }
 
 message ListTenantUserAccountsRequest {
@@ -50,9 +57,21 @@ message ListTenantUserAccountsResponse {
 }
 
 message BlockTenantUserAccountRequest {
-  string id = 1;
+  // Tenant user account ID, such as `tenantuseraccount-{region}someuniquesuffix`.
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["tenantuseraccount"]
+    }
+  ];
 }
 
 message UnblockTenantUserAccountRequest {
-  string id = 1;
+  // Tenant user account ID, such as `tenantuseraccount-{region}someuniquesuffix`.
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (nid) = {
+      resource: ["tenantuseraccount"]
+    }
+  ];
 }

@@ -65,6 +65,8 @@ message Operation {
   //
   // [status.code] is https://github.com/googleapis/googleapis/blob/master/google/rpc/code.proto:
   // - If [status.code] == OK, the operation has completed successfully.
+  //   - [status.details] MAY be non-empty for a successful `Operation`.
+  //     If an API method does this, it will be explicitly mentioned in that API method's documentation.
   // - If [status.code] != OK, the operation has failed or has been cancelled.
   //   - [status.message] will contain a user-readable and actionable error message.
   //   - [status.details] will contain additional diagnostic information in the form of [ServiceError] from nebius/common/v1/error.proto

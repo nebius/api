@@ -55,6 +55,9 @@ message ListStreamsRequest {
 
   // Token from the previous response to get the next page of results.
   string page_token = 3;
+
+  // Region to list log streams from, for example `eu-north1`. The default is the region of the parent container.
+  string region = 4;
 }
 
 message ListStreamsResponse {
